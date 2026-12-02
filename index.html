@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThalaPath | Bilingual Hematological & Molecular Thalassemia Screening Decision Support</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        html[dir="rtl"] body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+        }
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Print Styles for Clinical / Premarital Report */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            #resultsPanel {
+                display: block !important;
+            }
+            .shadow-sm, .shadow {
+                box-shadow: none !important;
+            }
+            .rounded-2xl, .rounded-xl {
+                border-color: #cbd5e1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Print-Only Clinical Report Header -->
+    <div id="printHeader" class="hidden print-only border-b-2 border-slate-800 pb-4 mb-6 px-6 pt-4">
+        <div class="flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-900">ThalaPath — Hematology & Premarital Screening Report</h1>
+                <p id="printSubHeader" class="text-xs text-slate-600 mt-1">Bilingual Hematological & Molecular Thalassemia Screening Decision Support</p>
+            </div>
+            <div class="text-end text-xs text-slate-600">
+                <div id="printDate"></div>
+                <div id="printPatientMeta" class="font-bold text-slate-900 mt-0.5"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="bg-rose-600 text-white p-2 rounded-xl shadow-sm shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Thala<span class="text-rose-600">Path</span></h1>
+                    <p id="uiSubtitle" class="text-xs text-slate-500 hidden sm:block">Bilingual Hematological & Molecular Thalassemia Screening Decision Support</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
+                <!-- Language Switcher -->
+                <button id="btnToggleLang" type="button" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-2 rounded-lg transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path>
+                    </svg>
+                    <span id="langBtnText">العربية</span>
+                </button>
+
+                <button id="btnLoadSampleTrait" type="button" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-rose-600 bg-slate-100 hover:bg-rose-50 px-2.5 sm:px-3 py-2 rounded-lg transition-colors">
+                    Sample: β-Trait
+                </button>
+                <button id="btnLoadSampleAlpha" type="button" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 px-3 py-2 rounded-lg transition-colors hidden lg:inline-block">
+                    Sample: α-Trait
+                </button>
+                <button id="btnLoadSampleIDA" type="button" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-amber-600 bg-slate-100 hover:bg-amber-50 px-3 py-2 rounded-lg transition-colors hidden md:inline-block">
+                    Sample: Iron Def.
+                </button>
+                <button id="btnReset" type="button" class="text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-800 px-2.5 sm:px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors">
+                    Reset
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Medical Disclaimer Banner -->
+    <div class="bg-amber-50 border-b border-amber-200 px-4 py-2.5 no-print">
+        <div class="max-w-7xl mx-auto flex items-start sm:items-center gap-2 text-xs text-amber-800">
+            <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5 sm:mt-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+            <p id="uiDisclaimer"><strong>Clinical Decision Support Notice:</strong> This tool uses validated hematological discrimination formulas (Mentzer, Shine & Lal, England & Fraser, Srivastava) to differentiate Thalassemia Trait from Iron Deficiency Anemia (IDA). Definitive diagnosis requires <strong>Hemoglobin Electrophoresis / HPLC</strong> and molecular DNA testing.</p>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        
+        <!-- Navigation Tabs -->
+        <div class="flex gap-1 bg-slate-200/70 p-1 rounded-xl mb-6 max-w-md no-print">
+            <button id="tabScreening" class="flex-1 py-2 px-4 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm transition-all">
+                1. CBC & Indices
+            </button>
+            <button id="tabGenetics" class="flex-1 py-2 px-4 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all">
+                2. Couple Risk Simulator
+            </button>
+        </div>
+
+        <!-- TAB 1: CBC & HEMATOLOGICAL SCREENING -->
+        <div id="viewScreening" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+            
+            <!-- Left/Start Column: Patient & CBC Inputs -->
+            <div class="lg:col-span-5 space-y-6 no-print">
+                <form id="cbcForm" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h2 id="uiFormTitle" class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                            <span>Patient & CBC Parameters</span>
+                        </h2>
+                        <span id="uiUnitsBadge" class="text-xs font-medium text-slate-400">Standard SI Units</span>
+                    </div>
+
+                    <!-- Patient Demographics -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label id="lblPatientName" for="patientName" class="block text-xs font-semibold text-slate-700 mb-1">Patient ID / Name (Optional)</label>
+                            <input type="text" id="patientName" placeholder="e.g., PT-2026-084" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent transition">
+                        </div>
+                        <div>
+                            <label id="lblPatientSex" for="patientSex" class="block text-xs font-semibold text-slate-700 mb-1">Biological Sex</label>
+                            <select id="patientSex" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent transition">
+                                <option id="optFemale" value="female">Female (Ref Hb: 12.0–15.5 g/dL)</option>
+                                <option id="optMale" value="male">Male (Ref Hb: 13.5–17.5 g/dL)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Core CBC Inputs -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Hemoglobin (Hb) -->
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label id="lblHb" for="inputHb" class="text-xs font-semibold text-slate-700">Hemoglobin (Hb) *</label>
+                                <span class="text-[11px] text-slate-400" dir="ltr">g/dL</span>
+                            </div>
+                            <input type="number" step="0.1" min="2" max="25" id="inputHb" required placeholder="11.2" dir="ltr" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 transition">
+                        </div>
+
+                        <!-- RBC Count -->
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label id="lblRBC" for="inputRBC" class="text-xs font-semibold text-slate-700">RBC Count *</label>
+                                <span class="text-[11px] text-slate-400" dir="ltr">×10¹²/L</span>
+                            </div>
+                            <input type="number" step="0.01" min="1" max="10" id="inputRBC" required placeholder="5.85" dir="ltr" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 transition">
+                        </div>
+
+                        <!-- MCV -->
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label id="lblMCV" for="inputMCV" class="text-xs font-semibold text-slate-700">MCV *</label>
+                                <span class="text-[11px] text-slate-400" dir="ltr">fL (80–100)</span>
+                            </div>
+                            <input type="number" step="0.1" min="30" max="150" id="inputMCV" required placeholder="64.5" dir="ltr" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 transition">
+                        </div>
+
+                        <!-- MCH -->
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label id="lblMCH" for="inputMCH" class="text-xs font-semibold text-slate-700">MCH *</label>
+                                <span class="text-[11px] text-slate-400" dir="ltr">pg (27–33)</span>
+                            </div>
+                            <input type="number" step="0.1" min="10" max="50" id="inputMCH" required placeholder="19.8" dir="ltr" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 transition">
+                        </div>
+
+                        <!-- RDW-CV -->
+                        <div class="sm:col-span-2">
+                            <div class="flex justify-between items-center mb-1">
+                                <label id="lblRDW" for="inputRDW" class="text-xs font-semibold text-slate-700">RDW-CV (Red Cell Distribution Width)</label>
+                                <span class="text-[11px] text-slate-400" dir="ltr">% (11.5–14.5%)</span>
+                            </div>
+                            <input type="number" step="0.1" min="5" max="40" id="inputRDW" placeholder="13.8" dir="ltr" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 transition">
+                        </div>
+                    </div>
+
+                    <!-- Optional Confirmatory HPLC / Iron Profile -->
+                    <div class="pt-2 border-t border-slate-100">
+                        <button type="button" id="toggleConfirmatory" class="flex items-center justify-between w-full text-start text-xs font-semibold text-slate-600 hover:text-slate-900 py-1">
+                            <span id="uiToggleConfirmatoryText">+ Add Confirmatory HPLC / Iron Studies (Optional)</span>
+                            <svg id="chevronConfirmatory" class="w-4 h-4 transform transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        
+                        <div id="confirmatoryFields" class="hidden grid-cols-1 sm:grid-cols-3 gap-3 mt-3 pt-2">
+                            <div>
+                                <label for="inputHbA2" class="block text-[11px] font-semibold text-slate-600 mb-1">HbA₂ (%) <span class="text-slate-400 font-normal" dir="ltr">&gt;3.5%</span></label>
+                                <input type="number" step="0.1" min="0" max="20" id="inputHbA2" placeholder="5.2" dir="ltr" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                            </div>
+                            <div>
+                                <label for="inputHbF" class="block text-[11px] font-semibold text-slate-600 mb-1">HbF (%) <span class="text-slate-400 font-normal" dir="ltr">&lt;1.0%</span></label>
+                                <input type="number" step="0.1" min="0" max="100" id="inputHbF" placeholder="1.8" dir="ltr" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                            </div>
+                            <div>
+                                <label id="lblFerritin" for="inputFerritin" class="block text-[11px] font-semibold text-slate-600 mb-1">Ferritin <span class="text-slate-400 font-normal">ng/mL</span></label>
+                                <input type="number" step="1" min="0" max="2000" id="inputFerritin" placeholder="65" dir="ltr" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                            </div>
+                            <!-- Hemoglobin Variant Peak Selector -->
+                            <div class="sm:col-span-3 pt-1">
+                                <label id="lblHbVariant" for="inputHbVariant" class="block text-[11px] font-semibold text-slate-600 mb-1">Abnormal HPLC Variant Peak (Optional)</label>
+                                <select id="inputHbVariant" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+                                    <option id="optVarNone" value="none">None / Normal HbA Peak</option>
+                                    <option id="optVarHbS" value="hbs">HbS Peak Detected (Sickle Cell Trait / Sickle-β Thal)</option>
+                                    <option id="optVarHbE" value="hbe">HbE Peak Detected (Common in Southeast Asia)</option>
+                                    <option id="optVarHbC" value="hbc">HbC / HbD / HbO-Arab Peak Detected</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Optional Molecular / DNA Genotyping Data -->
+                    <div class="pt-2 border-t border-slate-100">
+                        <button type="button" id="toggleGeneticData" class="flex items-center justify-between w-full text-start text-xs font-semibold text-indigo-700 hover:text-indigo-900 py-1">
+                            <span id="uiToggleGeneticText">+ Add Molecular / DNA Genotyping Data (HBB / HBA)</span>
+                            <svg id="chevronGeneticData" class="w-4 h-4 transform transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+
+                        <div id="geneticDataFields" class="hidden grid-cols-1 gap-3 mt-3 pt-2 bg-indigo-50/50 p-3 rounded-xl border border-indigo-100">
+                            <div>
+                                <label id="lblHBBGenotype" for="inputHBBGenotype" class="block text-[11px] font-semibold text-slate-700 mb-1">β-Globin Gene (HBB) Genotype</label>
+                                <select id="inputHBBGenotype" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="untested" id="optHBB_untested">Not Tested / Unknown</option>
+                                    <option value="normal" id="optHBB_normal">β / β (Normal Wild-Type)</option>
+                                    <option value="beta0_trait" id="optHBB_beta0_trait">β / β⁰ (β⁰-Thalassemia Trait — e.g., IVS1-1, CD39)</option>
+                                    <option value="betaplus_trait" id="optHBB_betaplus_trait">β / β⁺ (β⁺-Thalassemia Trait — e.g., IVS1-110, IVS1-6)</option>
+                                    <option value="beta_major" id="optHBB_beta_major">β⁰/β⁰ or β⁰/β⁺ (β-Thalassemia Major / Intermedia)</option>
+                                    <option value="hbs_trait" id="optHBB_hbs_trait">β / βˢ (Sickle Cell Trait — HbAS)</option>
+                                    <option value="hbe_trait" id="optHBB_hbe_trait">β / βᴱ (Hemoglobin E Trait — HbAE)</option>
+                                    <option value="compound_sb" id="optHBB_compound_sb">βˢ / β⁰ or βˢ / β⁺ (Compound Sickle-β Thalassemia)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label id="lblHBAGenotype" for="inputHBAGenotype" class="block text-[11px] font-semibold text-slate-700 mb-1">α-Globin Cluster (HBA1/HBA2) Deletion Status</label>
+                                <select id="inputHBAGenotype" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="untested" id="optHBA_untested">Not Tested / Unknown</option>
+                                    <option value="normal" id="optHBA_normal">αα / αα (4 Functional α-Genes — Normal)</option>
+                                    <option value="silent" id="optHBA_silent">-α / αα (1-Gene Deletion — Silent α⁺ Carrier, e.g., -α³·⁷)</option>
+                                    <option value="trait_trans" id="optHBA_trait_trans">-α / -α (2-Gene trans Deletion — α-Thalassemia Trait)</option>
+                                    <option value="trait_cis" id="optHBA_trait_cis">-- / αα (2-Gene cis Deletion — α⁰ Trait, e.g., --MED / --SEA)</option>
+                                    <option value="hbh" id="optHBA_hbh">-- / -α (3-Gene Deletion — Hemoglobin H Disease)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label id="lblSpecificMutation" for="inputSpecificMutation" class="block text-[11px] font-semibold text-slate-700 mb-1">Specific HGVS Variant / Lab Note (Optional)</label>
+                                <input type="text" id="inputSpecificMutation" placeholder="e.g., HBB:c.92+1G>A (IVS-I-1), -α3.7 deletion" dir="ltr" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Family History Checkbox -->
+                    <div class="flex items-start gap-2.5 pt-1">
+                        <input id="familyHistory" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500 shrink-0">
+                        <label id="lblFamilyHistory" for="familyHistory" class="text-xs text-slate-600 leading-relaxed">
+                            Positive family history of Thalassemia / Hemoglobinopathy or endemic ancestry (Middle Eastern, Mediterranean, South/Southeast Asian, African).
+                        </label>
+                    </div>
+
+                    <!-- Action Button -->
+                    <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white font-semibold py-3 px-4 rounded-xl shadow-sm hover:shadow transition-all flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                        </svg>
+                        <span id="uiSubmitBtnText">Run Screening Analysis</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right/End Column: Diagnostic Results & Indices -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- Empty State Placeholder -->
+                <div id="emptyResultsState" class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 sm:p-12 text-center flex flex-col items-center justify-center min-h-[420px]">
+                    <div class="w-16 h-16 bg-rose-50 text-rose-500 rounded-2xl flex items-center justify-center mb-4">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </div>
+                    <h3 id="uiEmptyTitle" class="text-lg font-bold text-slate-900 mb-1">Awaiting CBC Parameters</h3>
+                    <p id="uiEmptyDesc" class="text-sm text-slate-500 max-w-md mb-6">Enter Hemoglobin, RBC count, MCV, and MCH to calculate discrimination indices and screen for microcytic anemia etiologies.</p>
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <button id="btnEmptySampleTrait" type="button" onclick="loadSample('trait')" class="text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 px-3.5 py-2 rounded-xl transition">
+                            Try β-Thalassemia Trait Case
+                        </button>
+                        <button id="btnEmptySampleAlpha" type="button" onclick="loadSample('alpha')" class="text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-3.5 py-2 rounded-xl transition">
+                            Try α-Thalassemia Trait Case
+                        </button>
+                        <button id="btnEmptySampleIDA" type="button" onclick="loadSample('ida')" class="text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 px-3.5 py-2 rounded-xl transition">
+                            Try Iron Deficiency Case
+                        </button>
+                        <button id="btnEmptySampleNormal" type="button" onclick="loadSample('normal')" class="text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-3.5 py-2 rounded-xl transition">
+                            Try Normal CBC Case
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Results Panel -->
+                <div id="resultsPanel" class="hidden space-y-6 lg:col-span-12">
+                    
+                    <!-- Primary Risk & Interpretation Card -->
+                    <div id="riskBannerCard" class="rounded-2xl border p-5 sm:p-6 shadow-sm transition-all">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                            <div>
+                                <span id="riskBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2">
+                                    Assessment Status
+                                </span>
+                                <h2 id="riskTitle" class="text-xl sm:text-2xl font-bold text-slate-900">
+                                    Screening Result
+                                </h2>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 self-start sm:self-center no-print">
+                                <button id="btnCopyReport" type="button" class="inline-flex items-center gap-1.5 bg-white/90 hover:bg-white text-slate-700 border border-slate-300/80 px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                                    </svg>
+                                    <span id="copyBtnText">Copy Clinical Summary</span>
+                                </button>
+                                <button id="btnDownloadReport" type="button" class="inline-flex items-center gap-1.5 bg-white/90 hover:bg-white text-slate-700 border border-slate-300/80 px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                    </svg>
+                                    <span id="downloadBtnText">Download Report</span>
+                                </button>
+                                <button id="btnPrintReport" type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                                    </svg>
+                                    <span id="printBtnText">Print / Save PDF</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <p id="riskSummary" class="text-sm text-slate-700 leading-relaxed mb-4">
+                            Detailed clinical interpretation appears here.
+                        </p>
+
+                        <!-- Special Clinical Pitfall Alert (Iron Masking / Hb Variant) -->
+                        <div id="clinicalPitfallAlert" class="hidden mb-4 p-3.5 rounded-xl bg-amber-100/80 border border-amber-300 text-xs text-amber-950 flex items-start gap-2.5">
+                            <svg class="w-5 h-5 text-amber-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <div id="clinicalPitfallText" class="leading-relaxed"></div>
+                        </div>
+
+                        <!-- Recommended Next Steps -->
+                        <div class="bg-white/80 rounded-xl p-4 border border-slate-200/70">
+                            <h4 id="uiRecTitle" class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Recommended Clinical Pathway</h4>
+                            <ul id="recommendationsList" class="space-y-1.5 text-sm text-slate-800">
+                                <!-- Populated via JS -->
+                            </ul>
+                        </div>
+
+                        <!-- Molecular DNA Diagnostic Card (Shown when DNA data is entered) -->
+                        <div id="molecularResultCard" class="hidden mt-4 bg-indigo-950 text-white rounded-xl p-4 border border-indigo-800 shadow-sm">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <span id="uiMolBadge" class="text-[11px] font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
+                                    <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+                                    </svg>
+                                    <span>Molecular DNA Genotyping Summary</span>
+                                </span>
+                                <span id="molVariantTag" class="text-[11px] font-mono bg-indigo-900 text-indigo-200 px-2 py-0.5 rounded" dir="ltr"></span>
+                            </div>
+                            <p id="molecularResultText" class="text-xs sm:text-sm text-indigo-100 leading-relaxed"></p>
+                        </div>
+                    </div>
+
+                    <!-- 2D Diagnostic Quadrant Scatter Plot (Mentzer vs RDW) -->
+                    <div id="scatterPlotCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h3 id="uiScatterTitle" class="text-base font-bold text-slate-900">2D Diagnostic Quadrant Map (Mentzer Index vs. RDW-CV)</h3>
+                                <p id="uiScatterSub" class="text-xs text-slate-500">Visualizing red cell microcytosis ratio against anisocytosis (RDW)</p>
+                            </div>
+                            <span id="scatterBadge" class="text-xs font-semibold px-3 py-1 rounded-lg bg-slate-100 text-slate-700 self-start">
+                                Quadrant: --
+                            </span>
+                        </div>
+                        <div id="scatterSvgContainer" class="w-full overflow-hidden rounded-xl border border-slate-100 bg-slate-50/40 p-2">
+                            <!-- Responsive SVG Scatter Chart injected dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Discrimination Indices Grid -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 id="uiIndicesTitle" class="text-base font-bold text-slate-900">Hematological Discrimination Indices</h3>
+                                <p id="uiIndicesSub" class="text-xs text-slate-500">Validated mathematical formulas separating Thalassemia Trait from Iron Deficiency</p>
+                            </div>
+                            <div id="indexConsensusBadge" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 self-start">
+                                Consensus: --
+                            </div>
+                        </div>
+
+                        <div id="indicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Cards injected dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- CBC Visual Parameter Gauges -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                        <h3 id="uiMorphTitle" class="text-base font-bold text-slate-900 mb-4">Red Cell Morphology & Parameter Profile</h3>
+                        <div id="morphologyBars" class="space-y-4">
+                            <!-- Progress bars injected dynamically -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: GENETIC CARRIER & COUPLE RISK SIMULATOR -->
+        <div id="viewGenetics" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div class="max-w-2xl">
+                        <h2 id="uiGenTitle" class="text-xl font-bold text-slate-900 mb-2">Autosomal Recessive Inheritance & Couple Risk Calculator</h2>
+                        <p id="uiGenDesc" class="text-sm text-slate-600">
+                            Thalassemia is inherited in an autosomal recessive manner. Select the carrier status or specific molecular genotypes of both biological partners to calculate offspring outcomes.
+                        </p>
+                    </div>
+                    <!-- Mode Switcher: Standard vs Molecular Genotype -->
+                    <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start shrink-0 border border-slate-200">
+                        <button type="button" id="btnGenModeStandard" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">
+                            Standard Carrier Status
+                        </button>
+                        <button type="button" id="btnGenModeMolecular" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                            Exact DNA Genotypes (HBB / HBA)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Standard Carrier Mode Inputs -->
+                <div id="genStandardInputs" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <!-- Parent 1 -->
+                    <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                        <label id="lblParent1" for="parent1Status" class="block text-sm font-bold text-slate-800 mb-2">Partner A (Maternal / Paternal)</label>
+                        <select id="parent1Status" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-rose-500">
+                            <option value="normal" id="p1OptNormal">Normal (Unaffected, No Trait)</option>
+                            <option value="trait" id="p1OptTrait" selected>Thalassemia Minor (Asymptomatic Carrier)</option>
+                            <option value="major" id="p1OptMajor">Thalassemia Major / Intermedia (Affected)</option>
+                        </select>
+                        <p id="parent1Desc" class="text-xs text-slate-500 mt-2">Carries one mutated globin gene and one normal gene (β/β⁰ or β/β⁺).</p>
+                    </div>
+
+                    <!-- Parent 2 -->
+                    <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                        <label id="lblParent2" for="parent2Status" class="block text-sm font-bold text-slate-800 mb-2">Partner B (Maternal / Paternal)</label>
+                        <select id="parent2Status" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-rose-500">
+                            <option value="normal" id="p2OptNormal">Normal (Unaffected, No Trait)</option>
+                            <option value="trait" id="p2OptTrait" selected>Thalassemia Minor (Asymptomatic Carrier)</option>
+                            <option value="major" id="p2OptMajor">Thalassemia Major / Intermedia (Affected)</option>
+                        </select>
+                        <p id="parent2Desc" class="text-xs text-slate-500 mt-2">Carries one mutated globin gene and one normal gene (β/β⁰ or β/β⁺).</p>
+                    </div>
+                </div>
+
+                <!-- Molecular Genotype Mode Inputs -->
+                <div id="genMolecularInputs" class="hidden grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <!-- Partner A Molecular -->
+                    <div class="bg-indigo-50/60 p-5 rounded-2xl border border-indigo-200">
+                        <label id="lblMolParent1" for="molParent1Select" class="block text-sm font-bold text-indigo-950 mb-2">Partner A — Molecular Genotype</label>
+                        <select id="molParent1Select" class="w-full rounded-xl border border-indigo-300 bg-white px-3.5 py-3 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="norm">Normal Globin Genes (β/β, αα/αα)</option>
+                            <option value="b0_trait" selected>β⁰-Thalassemia Trait (β/β⁰)</option>
+                            <option value="bp_trait">β⁺-Thalassemia Trait (β/β⁺)</option>
+                            <option value="hbs_trait">Sickle Cell Trait (β/βˢ)</option>
+                            <option value="hbe_trait">Hemoglobin E Trait (β/βᴱ)</option>
+                            <option value="a_cis">α⁰-Thalassemia cis-Trait (--/αα)</option>
+                            <option value="a_trans">α⁺-Thalassemia trans-Trait (-α/-α)</option>
+                            <option value="a_silent">Silent α⁺-Thalassemia Carrier (-α/αα)</option>
+                        </select>
+                        <p id="molParent1Note" class="text-xs text-indigo-800/80 mt-2"></p>
+                    </div>
+
+                    <!-- Partner B Molecular -->
+                    <div class="bg-indigo-50/60 p-5 rounded-2xl border border-indigo-200">
+                        <label id="lblMolParent2" for="molParent2Select" class="block text-sm font-bold text-indigo-950 mb-2">Partner B — Molecular Genotype</label>
+                        <select id="molParent2Select" class="w-full rounded-xl border border-indigo-300 bg-white px-3.5 py-3 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="norm">Normal Globin Genes (β/β, αα/αα)</option>
+                            <option value="b0_trait" selected>β⁰-Thalassemia Trait (β/β⁰)</option>
+                            <option value="bp_trait">β⁺-Thalassemia Trait (β/β⁺)</option>
+                            <option value="hbs_trait">Sickle Cell Trait (β/βˢ)</option>
+                            <option value="hbe_trait">Hemoglobin E Trait (β/βᴱ)</option>
+                            <option value="a_cis">α⁰-Thalassemia cis-Trait (--/αα)</option>
+                            <option value="a_trans">α⁺-Thalassemia trans-Trait (-α/-α)</option>
+                            <option value="a_silent">Silent α⁺-Thalassemia Carrier (-α/αα)</option>
+                        </select>
+                        <p id="molParent2Note" class="text-xs text-indigo-800/80 mt-2"></p>
+                    </div>
+                </div>
+
+                <!-- Offspring Probability Outcomes -->
+                <div class="border-t border-slate-200 pt-6">
+                    <h3 id="uiOffspringTitle" class="text-base font-bold text-slate-900 mb-4">Offspring Inheritance Probability (Per Pregnancy)</h3>
+                    
+                    <!-- Visual Stacked Bar -->
+                    <div class="w-full h-6 rounded-full overflow-hidden flex bg-slate-100 mb-6 shadow-inner" id="geneticStackedBar">
+                        <!-- Segments populated by JS -->
+                    </div>
+
+                    <!-- 3 Outcome Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="geneticOutcomeCards">
+                        <!-- Cards populated by JS -->
+                    </div>
+
+                    <!-- Genetic Counseling Advisory -->
+                    <div id="geneticCounselingBox" class="mt-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-900">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-auto no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <div class="space-y-0.5 text-center sm:text-start">
+                <p id="uiFooterLeft">ThalaPath • Bilingual Hematological & Molecular Thalassemia Screening Decision Support</p>
+                <p id="uiFooterCopyright" class="font-medium text-slate-600">© Baig AA, 2026, Faculty of Appled Medical Sciences, University of Tabuk</p>
+            </div>
+            <p id="uiFooterRight">Formulas: Mentzer (1973), Shine & Lal (1977), England & Fraser (1973), Srivastava (1973), Green & King (1989)</p>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="no-print fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toastMessage">Copied to clipboard</span>
+    </div>
+
+    <script>
+        // --- Localization Dictionary (EN / AR) ---
+        let currentLang = 'en';
+
+        const i18n = {
+            en: {
+                langBtn: "العربية",
+                subtitle: "Bilingual Hematological & Molecular Thalassemia Screening Decision Support",
+                sampleTrait: "Sample: β-Trait",
+                sampleAlpha: "Sample: α-Trait",
+                sampleIDA: "Sample: Iron Def.",
+                reset: "Reset",
+                disclaimer: "<strong>Clinical Decision Support Notice:</strong> This tool uses validated hematological discrimination formulas (Mentzer, Shine & Lal, England & Fraser, Srivastava) to differentiate Thalassemia Trait from Iron Deficiency Anemia (IDA). Definitive diagnosis requires <strong>Hemoglobin Electrophoresis / HPLC</strong> and molecular DNA testing.",
+                tab1: "1. CBC & Indices",
+                tab2: "2. Couple Risk Simulator",
+                formTitle: "Patient & CBC Parameters",
+                unitsBadge: "Standard SI Units",
+                lblPatientName: "Patient ID / Name (Optional)",
+                placeholderPatientName: "e.g., PT-2026-084",
+                lblPatientSex: "Biological Sex",
+                optFemale: "Female (Ref Hb: 12.0–15.5 g/dL)",
+                optMale: "Male (Ref Hb: 13.5–17.5 g/dL)",
+                lblHb: "Hemoglobin (Hb) *",
+                lblRBC: "RBC Count *",
+                lblMCV: "MCV *",
+                lblMCH: "MCH *",
+                lblRDW: "RDW-CV (Red Cell Distribution Width)",
+                toggleConfirmatory: "+ Add Confirmatory HPLC / Iron Studies (Optional)",
+                toggleGenetic: "+ Add Molecular / DNA Genotyping Data (HBB / HBA)",
+                lblHBBGenotype: "β-Globin Gene (HBB) Genotype",
+                lblHBAGenotype: "α-Globin Cluster (HBA1/HBA2) Deletion Status",
+                lblSpecificMutation: "Specific HGVS Variant / Lab Note (Optional)",
+                molBadge: "Molecular DNA Genotyping Summary",
+                genModeStandard: "Standard Carrier Status",
+                genModeMolecular: "Exact DNA Genotypes (HBB / HBA)",
+                lblMolParent1: "Partner A — Molecular Genotype",
+                lblMolParent2: "Partner B — Molecular Genotype",
+                hbbOptions: {
+                    untested: "Not Tested / Unknown",
+                    normal: "β / β (Normal Wild-Type)",
+                    beta0_trait: "β / β⁰ (β⁰-Thalassemia Trait — e.g., IVS1-1, CD39)",
+                    betaplus_trait: "β / β⁺ (β⁺-Thalassemia Trait — e.g., IVS1-110, IVS1-6)",
+                    beta_major: "β⁰/β⁰ or β⁰/β⁺ (β-Thalassemia Major / Intermedia)",
+                    hbs_trait: "β / βˢ (Sickle Cell Trait — HbAS)",
+                    hbe_trait: "β / βᴱ (Hemoglobin E Trait — HbAE)",
+                    compound_sb: "βˢ / β⁰ or βˢ / β⁺ (Compound Sickle-β Thalassemia)"
+                },
+                hbaOptions: {
+                    untested: "Not Tested / Unknown",
+                    normal: "αα / αα (4 Functional α-Genes — Normal)",
+                    silent: "-α / αα (1-Gene Deletion — Silent α⁺ Carrier, e.g., -α³·⁷)",
+                    trait_trans: "-α / -α (2-Gene trans Deletion — α-Thalassemia Trait)",
+                    trait_cis: "-- / αα (2-Gene cis Deletion — α⁰ Trait, e.g., --MED / --SEA)",
+                    hbh: "-- / -α (3-Gene Deletion — Hemoglobin H Disease)"
+                },
+                molCoupleOptions: {
+                    norm: "Normal Globin Genes (β/β, αα/αα)",
+                    b0_trait: "β⁰-Thalassemia Trait (β/β⁰)",
+                    bp_trait: "β⁺-Thalassemia Trait (β/β⁺)",
+                    hbs_trait: "Sickle Cell Trait (β/βˢ)",
+                    hbe_trait: "Hemoglobin E Trait (β/βᴱ)",
+                    a_cis: "α⁰-Thalassemia cis-Trait (--/αα)",
+                    a_trans: "α⁺-Thalassemia trans-Trait (-α/-α)",
+                    a_silent: "Silent α⁺-Thalassemia Carrier (-α/αα)"
+                },
+                lblFerritin: "Ferritin",
+                lblHbVariant: "Abnormal HPLC Variant Peak (Optional)",
+                optVarNone: "None / Normal HbA Peak",
+                optVarHbS: "HbS Peak Detected (Sickle Cell Trait / Sickle-β Thal)",
+                optVarHbE: "HbE Peak Detected (Common in Southeast Asia)",
+                optVarHbC: "HbC / HbD / HbO-Arab Peak Detected",
+                lblFamilyHistory: "Positive family history of Thalassemia / Hemoglobinopathy or endemic ancestry (Middle Eastern, Mediterranean, South/Southeast Asian, African).",
+                submitBtn: "Run Screening Analysis",
+                emptyTitle: "Awaiting CBC Parameters",
+                emptyDesc: "Enter Hemoglobin, RBC count, MCV, and MCH to calculate discrimination indices and screen for microcytic anemia etiologies.",
+                emptyBtnTrait: "Try β-Thalassemia Trait Case",
+                emptyBtnAlpha: "Try α-Thalassemia Trait Case",
+                emptyBtnIDA: "Try Iron Deficiency Case",
+                emptyBtnNormal: "Try Normal CBC Case",
+                copyBtn: "Copy Clinical Summary",
+                downloadBtn: "Download Report",
+                printBtn: "Print / Save PDF",
+                recTitle: "Recommended Clinical Pathway",
+                scatterTitle: "2D Diagnostic Quadrant Map (Mentzer Index vs. RDW-CV)",
+                scatterSub: "Visualizing red cell microcytosis ratio against anisocytosis (RDW)",
+                indicesTitle: "Hematological Discrimination Indices",
+                indicesSub: "Validated mathematical formulas separating Thalassemia Trait from Iron Deficiency",
+                morphTitle: "Red Cell Morphology & Parameter Profile",
+                genTitle: "Autosomal Recessive Inheritance & Couple Risk Calculator",
+                genDesc: "Thalassemia is inherited in an autosomal recessive manner. Select the carrier or clinical status of both biological parents to calculate the probability of offspring outcomes for each pregnancy.",
+                lblParent1: "Partner A (Maternal / Paternal)",
+                lblParent2: "Partner B (Maternal / Paternal)",
+                optParentNormal: "Normal (Unaffected, No Trait)",
+                optParentTrait: "Thalassemia Minor (Asymptomatic Carrier)",
+                optParentMajor: "Thalassemia Major / Intermedia (Affected)",
+                offspringTitle: "Offspring Inheritance Probability (Per Pregnancy)",
+                footerLeft: "ThalaPath • Bilingual Hematological & Molecular Thalassemia Screening Decision Support",
+                footerRight: "Formulas: Mentzer (1973), Shine & Lal (1977), England & Fraser (1973), Srivastava (1973), Green & King (1989)",
+                toastSample: "Sample patient data loaded",
+                toastCleared: "Form cleared",
+                toastInvalid: "Please enter valid Hb, RBC, MCV, and MCH values.",
+                toastCopied: "Clinical summary copied to clipboard",
+                toastCopyFail: "Unable to copy summary",
+                toastDownloaded: "Screening report downloaded",
+                anonymous: "Anonymous Patient",
+                sampleNameTrait: "Sample: β-Thalassemia Minor",
+                sampleNameAlpha: "Sample: Suspected α-Thalassemia Trait",
+                sampleNameIDA: "Sample: Iron Deficiency Anemia",
+                sampleNameNormal: "Sample: Normal Hematological Profile",
+                cutoffLabel: "Cutoff",
+                thalPatternTag: "Thal Pattern",
+                nonThalTag: "Non-Thal / IDA",
+                consensusText: (pos, tot) => `${pos} / ${tot} Indices Suggest Thalassemia`,
+                scatterQuadrants: {
+                    qThal: "Thalassemia Trait Zone",
+                    qIDA: "Iron Deficiency Zone",
+                    qMixed: "Combined Trait + IDA",
+                    qNormal: "Normal / Non-Microcytic",
+                    rdwEstimated: "RDW estimated at 14.0% (enter RDW-CV for exact placement)",
+                    patientMarker: "Patient"
+                },
+                parentDescriptions: {
+                    normal: "Two functional globin alleles (β/β). Does not pass on thalassemia mutations.",
+                    trait: "Carries one mutated globin allele and one normal allele (β/β⁰ or β/β⁺). Typically asymptomatic.",
+                    major: "Two mutated globin alleles (β⁰/β⁰ or β⁰/β⁺). All gametes carry a mutated allele."
+                },
+                geneticCards: {
+                    normalTitle: "Unaffected (Normal)",
+                    normalDesc: "Inherits two normal globin genes. Neither affected nor a carrier.",
+                    traitTitle: "Thalassemia Minor (Carrier)",
+                    traitDesc: "Inherits one mutated gene. Healthy life, mild microcytosis; can pass gene to future children.",
+                    majorTitle: "Thalassemia Major / Intermedia",
+                    majorDesc: "Inherits two mutated genes. Risk of severe transfusion-dependent hemolytic anemia.",
+                    highRisk: (pct) => `<strong>High Genetic Risk (${pct}% per pregnancy):</strong> Both partners carry at least one thalassemia mutation. Referral to a clinical geneticist is strongly recommended to discuss reproductive options, including Preimplantation Genetic Testing (PGT-M) or prenatal diagnosis (CVS / Amniocentesis).`,
+                    carrierRisk: (pct) => `<strong>Carrier Transmission Risk (${pct}% per pregnancy):</strong> Offspring will not develop Thalassemia Major because one partner has two normal alleles, but up to ${pct}% of children will be asymptomatic carriers.`,
+                    lowRisk: `<strong>Negligible Risk:</strong> Neither partner carries a detected thalassemia mutation. Offspring are expected to inherit normal globin genes.`
+                },
+                indices: {
+                    mentzer: { name: "Mentzer Index", pos: "Indicates microcytosis with preserved/elevated RBC count (Thalassemia pattern).", neg: "Indicates proportionally reduced RBC count (Iron deficiency pattern)." },
+                    shineLal: { name: "Shine & Lal Index", pos: "High sensitivity marker for α or β thalassemia microcytosis.", neg: "Above threshold; less typical of isolated thalassemia minor." },
+                    ef: { name: "England & Fraser", pos: "Negative value strongly discriminates thalassemia trait from IDA.", neg: "Positive value aligns more with iron deficiency or normal state." },
+                    srivastava: { name: "Srivastava Index", pos: "Low MCH relative to RBC count supports thalassemia carrier state.", neg: "Ratio above 3.8 is atypical for uncomplicated thalassemia trait." },
+                    gk: { name: "Green & King Index", pos: "Homogeneous microcytosis (low RDW) typical of thalassemia trait.", neg: "Elevated anisocytosis (high RDW) often seen in iron deficiency." }
+                },
+                morph: {
+                    hb: "Hemoglobin (Hb)",
+                    mcv: "Mean Corpuscular Volume (MCV)",
+                    rbc: "RBC Count",
+                    mch: "Mean Corpuscular Hemoglobin (MCH)",
+                    refLabel: "Ref",
+                    anemia: "Reduced (Anemia)",
+                    normal: "Normal",
+                    microcytic: "Microcytic (<80 fL)",
+                    macrocytic: "Macrocytic",
+                    normocytic: "Normocytic",
+                    erythrocytosis: "Relative Erythrocytosis (Classic for Thal Trait)",
+                    reduced: "Reduced",
+                    hypochromic: "Hypochromic (<27 pg)",
+                    normochromic: "Normochromic"
+                }
+            },
+            ar: {
+                langBtn: "English",
+                subtitle: "منظومة دعم القرار ثنائية اللغة للفحص الدموي والجزيئي للثلاسيميا",
+                sampleTrait: "نموذج: سمة β-ثلاسيميا",
+                sampleAlpha: "نموذج: سمة α-ثلاسيميا",
+                sampleIDA: "نموذج: نقص الحديد",
+                reset: "مسح",
+                disclaimer: "<strong>تنويه طبي سريري:</strong> تستخدم هذه الأداة معادلات التمييز الدموية المعتمدة (مينتزر، شاين ولال، إنجلترا وفريزر، سريفاستافا) للتمييز بين سمة الثلاسيميا وفقر الدم بعوز الحديد. يتطلب التشخيص القطعي إجراء <strong>الرحلان الكهربائي للهيموغلوبين (HPLC)</strong> والفحص الجيني.",
+                tab1: "١. تحليل الدم والمؤشرات",
+                tab2: "٢. محاكي فحص ما قبل الزواج",
+                formTitle: "بيانات المريض وصورة الدم الكاملة (CBC)",
+                unitsBadge: "الوحدات القياسية المعتمدة",
+                lblPatientName: "اسم المريض أو الرقم الطبي (اختياري)",
+                placeholderPatientName: "مثال: PT-2026-084",
+                lblPatientSex: "الجنس البيولوجي",
+                optFemale: "أنثى (الهيموغلوبين الطبيعي: 12.0–15.5 g/dL)",
+                optMale: "ذكر (الهيموغلوبين الطبيعي: 13.5–17.5 g/dL)",
+                lblHb: "الهيموغلوبين (Hb) *",
+                lblRBC: "تعداد كريات الدم الحمراء (RBC) *",
+                lblMCV: "متوسط حجم الكرية (MCV) *",
+                lblMCH: "متوسط هيموغلوبين الكرية (MCH) *",
+                lblRDW: "تفاوت حجم الكريات الحمراء (RDW-CV)",
+                toggleConfirmatory: "+ إضافة فحوصات الرحلان الكهربائي (HPLC) ومخزون الحديد (اختياري)",
+                toggleGenetic: "+ إضافة البيانات الجينية وتحليل الحمض النووي (HBB / HBA)",
+                lblHBBGenotype: "النمط الجيني لجين بيتا-غلوبين (HBB)",
+                lblHBAGenotype: "حالة حذف جينات ألفا-غلوبين (HBA1/HBA2)",
+                lblSpecificMutation: "الطفرة الجينية المحددة / ملاحظة المختبر (اختياري)",
+                molBadge: "ملخص التحليل الجزيئي والحمض النووي (DNA)",
+                genModeStandard: "الحالة العامة (حامل / مصاب)",
+                genModeMolecular: "الأنماط الجينية الدقيقة (HBB / HBA)",
+                lblMolParent1: "الطرف الأول — النمط الجيني الجزيئي",
+                lblMolParent2: "الطرف الثاني — النمط الجيني الجزيئي",
+                hbbOptions: {
+                    untested: "غير مفحوص / غير معروف",
+                    normal: "β / β (سليم طبيعي)",
+                    beta0_trait: "β / β⁰ (حامل سمة β⁰-ثلاسيميا — مثل IVS1-1, CD39)",
+                    betaplus_trait: "β / β⁺ (حامل سمة β⁺-ثلاسيميا — مثل IVS1-110, IVS1-6)",
+                    beta_major: "β⁰/β⁰ أو β⁰/β⁺ (ثلاسيميا بيتا الكبرى / الوسطى)",
+                    hbs_trait: "β / βˢ (حامل سمة فقر الدم المنجلي — HbAS)",
+                    hbe_trait: "β / βᴱ (حامل سمة هيموغلوبين E — HbAE)",
+                    compound_sb: "βˢ / β⁰ أو βˢ / β⁺ (ثلاسيميا-منجلية مركبة)"
+                },
+                hbaOptions: {
+                    untested: "غير مفحوص / غير معروف",
+                    normal: "αα / αα (4 جينات ألفا سليمة — طبيعي)",
+                    silent: "-α / αα (حذف جين واحد — حامل صامت مثل -α³·⁷)",
+                    trait_trans: "-α / -α (حذف جينين بوضعية trans — سمة ألفا-ثلاسيميا)",
+                    trait_cis: "-- / αα (حذف جينين بوضعية cis — سمة α⁰ مثل --MED)",
+                    hbh: "-- / -α (حذف 3 جينات — مرض هيموغلوبين H)"
+                },
+                molCoupleOptions: {
+                    norm: "جينات غلوبين طبيعية (β/β, αα/αα)",
+                    b0_trait: "حامل سمة β⁰-ثلاسيميا (β/β⁰)",
+                    bp_trait: "حامل سمة β⁺-ثلاسيميا (β/β⁺)",
+                    hbs_trait: "حامل سمة فقر الدم المنجلي (β/βˢ)",
+                    hbe_trait: "حامل سمة هيموغلوبين E (β/βᴱ)",
+                    a_cis: "حامل سمة α⁰-ثلاسيميا بوضعية cis (--/αα)",
+                    a_trans: "حامل سمة α⁺-ثلاسيميا بوضعية trans (-α/-α)",
+                    a_silent: "حامل صامت لسمة α⁺-ثلاسيميا (-α/αα)"
+                },
+                lblFerritin: "الفيريتين (Ferritin)",
+                lblHbVariant: "اكتشاف متغير هيموغلوبين غير طبيعي في HPLC (اختياري)",
+                optVarNone: "لا يوجد / قمة HbA طبيعية",
+                optVarHbS: "ظهور قمة HbS (حامل المنجلية / ثلاسيميا-منجلية)",
+                optVarHbE: "ظهور قمة HbE (شائع في جنوب شرق آسيا)",
+                optVarHbC: "ظهور قمة HbC / HbD / HbO-Arab",
+                lblFamilyHistory: "وجود تاريخ عائلي للإصابة بالثلاسيميا أو اعتلالات الهيموغلوبين، أو الانتماء لمناطق الانتشار (الشرق الأوسط، حوض المتوسط، جنوب شرق آسيا، أفريقيا).",
+                submitBtn: "بدء تحليل الفحص",
+                emptyTitle: "بانتظار إدخال قيم تحليل الدم (CBC)",
+                emptyDesc: "أدخل قيم الهيموغلوبين وتعداد كريات الدم الحمراء و MCV و MCH لحساب مؤشرات التمييز وتقييم أسباب فقر الدم صغير الكريات.",
+                emptyBtnTrait: "تجربة حالة حاملي سمة بيتا-ثلاسيميا",
+                emptyBtnAlpha: "تجربة حالة سمة ألفا-ثلاسيميا",
+                emptyBtnIDA: "تجربة حالة فقر الدم بعوز الحديد",
+                emptyBtnNormal: "تجربة حالة تحليل دم طبيعي",
+                copyBtn: "نسخ التقرير السريري",
+                downloadBtn: "تحميل التقرير",
+                printBtn: "طباعة / حفظ PDF",
+                recTitle: "المسار السريري والتوصيات المقترحة",
+                scatterTitle: "الخريطة التشخيصية ثنائية الأبعاد (مؤشر مينتزر مقابل RDW)",
+                scatterSub: "تمثيل بصري لنسبة صغر حجم الكريات مقابل تفاوت أحجامها (RDW)",
+                indicesTitle: "مؤشرات التمييز الدموية (Discrimination Indices)",
+                indicesSub: "معادلات رياضية معتمدة للتمييز بين سمة الثلاسيميا وفقر الدم بعوز الحديد",
+                morphTitle: "مخطط مؤشرات كريات الدم الحمراء",
+                genTitle: "حاسبة الوراثة المتنحية ومخاطر الإنجاب للزوجين",
+                genDesc: "تُورَّث الثلاسيميا بصفة جسدية متنحية. حدد الحالة الوراثية أو السريرية لكلا الزوجين لحساب احتمالات إصابة الأبناء في كل حمل.",
+                lblParent1: "الطرف الأول (الأم / الأب)",
+                lblParent2: "الطرف الثاني (الأم / الأب)",
+                optParentNormal: "سليم (غير مصاب ولا يحمل السمة)",
+                optParentTrait: "حامل للسمة (ثلاسيميا صغرى - بدون أعراض)",
+                optParentMajor: "مصاب (ثلاسيميا كبرى أو وسطى)",
+                offspringTitle: "احتمالات الوراثة للأبناء (في كل حمل)",
+                footerLeft: "ThalaPath • منظومة دعم القرار ثنائية اللغة للفحص الدموي والجزيئي للثلاسيميا",
+                footerRight: "المعادلات: Mentzer (1973), Shine & Lal (1977), England & Fraser (1973), Srivastava (1973), Green & King (1989)",
+                toastSample: "تم تحميل بيانات الحالة النموذجية",
+                toastCleared: "تم مسح البيانات",
+                toastInvalid: "يرجى إدخال قيم صحيحة لكل من Hb و RBC و MCV و MCH.",
+                toastCopied: "تم نسخ التقرير السريري إلى الحافظة",
+                toastCopyFail: "تعذر نسخ التقرير",
+                toastDownloaded: "تم تحميل التقرير بنجاح",
+                anonymous: "مريض غير مسمى",
+                sampleNameTrait: "نموذج: حامل سمة بيتا-ثلاسيميا",
+                sampleNameAlpha: "نموذج: اشتباه سمة ألفا-ثلاسيميا",
+                sampleNameIDA: "نموذج: فقر الدم بعوز الحديد",
+                sampleNameNormal: "نموذج: صورة دم طبيعية",
+                cutoffLabel: "الحد الفاصل",
+                thalPatternTag: "نمط ثلاسيميا",
+                nonThalTag: "غير ثلاسيميا / عوز حديد",
+                consensusText: (pos, tot) => `${pos} من ${tot} مؤشرات ترجح سمة الثلاسيميا`,
+                scatterQuadrants: {
+                    qThal: "نطاق سمة الثلاسيميا",
+                    qIDA: "نطاق عوز الحديد",
+                    qMixed: "سمة ثلاسيميا + عوز حديد",
+                    qNormal: "طبيعي / غير صغير الكريات",
+                    rdwEstimated: "تم تقدير RDW عند 14.0% (أدخل قيمة RDW-CV لتحديد الموقع بدقة)",
+                    patientMarker: "المريض"
+                },
+                parentDescriptions: {
+                    normal: "يمتلك نسختين طبيعيتين من جين الغلوبين (β/β)، ولا ينقل طفرة الثلاسيميا للأبناء.",
+                    trait: "يحمل نسخة واحدة مصابة ونسخة طبيعية (β/β⁰ أو β/β⁺). يتمتع بحياة طبيعية دون أعراض.",
+                    major: "يمتلك نسختين مصابتين من جين الغلوبين (β⁰/β⁰ أو β⁰/β⁺)، وينقل الجين المصاب في جميع الحالات."
+                },
+                geneticCards: {
+                    normalTitle: "سليم تماماً (طبيعي)",
+                    normalDesc: "يرث جينين طبيعيين من كلا الوالدين؛ غير مصاب ولا يحمل الصفة الوراثية.",
+                    traitTitle: "حامل للسمة (ثلاسيميا صغرى)",
+                    traitDesc: "يرث جيناً واحداً مصاباً؛ يعيش حياة طبيعية تماماً وقد ينقل الجين لأبنائه مستقبلاً.",
+                    majorTitle: "مصاب (ثلاسيميا كبرى / وسطى)",
+                    majorDesc: "يرث جينين مصابين من كلا الوالدين؛ معرض لخطر فقر الدم الانحلالي الشديد المعتمد على نقل الدم.",
+                    highRisk: (pct) => `<strong>خطر وراثي مرتفع (${pct}% في كل حمل):</strong> كلا الزوجين يحمل طفرة الثلاسيميا. يُنصح بشدة بمراجعة استشاري أمراض وراثية لمناقشة الخيارات الإنجابية مثل الفحص الوراثي للأجنة قبل الانغراس (PGT-M) أو التشخيص خلال الحمل.`,
+                    carrierRisk: (pct) => `<strong>احتمال نقل السمة الوراثية (${pct}% في كل حمل):</strong> لن يُصاب الأبناء بالثلاسيميا الكبرى لأن أحد الزوجين سليم تماماً، ولكن قد يكون حتى ${pct}% من الأبناء حاملين للسمة بدون أعراض.`,
+                    lowRisk: `<strong>خطر ضئيل جداً:</strong> لا يحمل أي من الزوجين طفرة الثلاسيميا المكتشفة، ومن المتوقع أن يولد الأبناء بجينات طبيعية.`
+                },
+                indices: {
+                    mentzer: { name: "مؤشر مينتزر (Mentzer Index)", pos: "يشير إلى صغر حجم الكريات مع ارتفاع نسبي في تعداد الكريات الحمراء (نمط الثلاسيميا).", neg: "يشير إلى انخفاض متناسب في تعداد الكريات الحمراء (نمط نقص الحديد)." },
+                    shineLal: { name: "مؤشر شاين ولال (Shine & Lal)", pos: "مؤشر عالي الحساسية لصغر حجم الكريات الناتج عن ثلاسيميا ألفا أو بيتا.", neg: "أعلى من الحد الفاصل؛ أقل ارتباطاً بسمة الثلاسيميا المعزولة." },
+                    ef: { name: "مؤشر إنجلترا وفريزر (England & Fraser)", pos: "القيمة السالبة تميّز بقوة سمة الثلاسيميا عن فقر الدم بعوز الحديد.", neg: "القيمة الموجبة تتماشى أكثر مع عوز الحديد أو الحالة الطبيعية." },
+                    srivastava: { name: "مؤشر سريفاستافا (Srivastava)", pos: "انخفاض MCH مقارنة بتعداد الكريات يدعم وجود سمة الثلاسيميا.", neg: "النسبة أعلى من 3.8 وهي غير معتادة لسمة الثلاسيميا غير المصحوبة بمضاعفات." },
+                    gk: { name: "مؤشر غرين وكينغ (Green & King)", pos: "تجانس صغر حجم الكريات (RDW طبيعي) وهو سمة مميزة لحاملي الثلاسيميا.", neg: "ارتفاع تفاوت حجم الكريات (RDW مرتفع) وهو شائع في فقر الدم بعوز الحديد." }
+                },
+                morph: {
+                    hb: "الهيموغلوبين (Hb)",
+                    mcv: "متوسط حجم الكرية (MCV)",
+                    rbc: "تعداد كريات الدم الحمراء (RBC)",
+                    mch: "متوسط هيموغلوبين الكرية (MCH)",
+                    refLabel: "الطبيعي",
+                    anemia: "منخفض (فقر دم)",
+                    normal: "طبيعي",
+                    microcytic: "صغير الكريات (<80 fL)",
+                    macrocytic: "كبير الكريات",
+                    normocytic: "طبيعي الحجم",
+                    erythrocytosis: "ارتفاع نسبي في الكريات (مميز لسمة الثلاسيميا)",
+                    reduced: "منخفض",
+                    hypochromic: "ناقص الصباغ (<27 pg)",
+                    normochromic: "طبيعي الصباغ"
+                }
+            }
+        };
+
+        // --- DOM Elements ---
+        const cbcForm = document.getElementById('cbcForm');
+        const emptyResultsState = document.getElementById('emptyResultsState');
+        const resultsPanel = document.getElementById('resultsPanel');
+        
+        // Tabs
+        const tabScreening = document.getElementById('tabScreening');
+        const tabGenetics = document.getElementById('tabGenetics');
+        const viewScreening = document.getElementById('viewScreening');
+        const viewGenetics = document.getElementById('viewGenetics');
+
+        // Confirmatory Toggle
+        const toggleConfirmatory = document.getElementById('toggleConfirmatory');
+        const confirmatoryFields = document.getElementById('confirmatoryFields');
+        const chevronConfirmatory = document.getElementById('chevronConfirmatory');
+
+        // Genetic Data Toggle
+        const toggleGeneticData = document.getElementById('toggleGeneticData');
+        const geneticDataFields = document.getElementById('geneticDataFields');
+        const chevronGeneticData = document.getElementById('chevronGeneticData');
+
+        // Sample, Reset & Lang Buttons
+        document.getElementById('btnLoadSampleTrait').addEventListener('click', () => loadSample('trait'));
+        document.getElementById('btnLoadSampleAlpha').addEventListener('click', () => loadSample('alpha'));
+        document.getElementById('btnLoadSampleIDA').addEventListener('click', () => loadSample('ida'));
+        document.getElementById('btnReset').addEventListener('click', resetForm);
+        document.getElementById('btnToggleLang').addEventListener('click', toggleLanguage);
+
+        // Store latest report string for clipboard copy
+        let latestClinicalSummary = "";
+
+        // --- Language Switcher Logic ---
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            applyTranslations();
+        }
+
+        function applyTranslations() {
+            const t = i18n[currentLang];
+            const isAr = currentLang === 'ar';
+
+            // Set HTML dir and lang attributes
+            document.documentElement.setAttribute('dir', isAr ? 'rtl' : 'ltr');
+            document.documentElement.setAttribute('lang', currentLang);
+
+            // Header & Navigation
+            document.getElementById('langBtnText').textContent = t.langBtn;
+            document.getElementById('uiSubtitle').textContent = t.subtitle;
+            document.getElementById('btnLoadSampleTrait').textContent = t.sampleTrait;
+            document.getElementById('btnLoadSampleAlpha').textContent = t.sampleAlpha;
+            document.getElementById('btnLoadSampleIDA').textContent = t.sampleIDA;
+            document.getElementById('btnReset').textContent = t.reset;
+            document.getElementById('uiDisclaimer').innerHTML = t.disclaimer;
+
+            tabScreening.textContent = t.tab1;
+            tabGenetics.textContent = t.tab2;
+
+            // Form Labels
+            document.getElementById('uiFormTitle').querySelector('span:last-child').textContent = t.formTitle;
+            document.getElementById('uiUnitsBadge').textContent = t.unitsBadge;
+            document.getElementById('lblPatientName').textContent = t.lblPatientName;
+            document.getElementById('patientName').placeholder = t.placeholderPatientName;
+            document.getElementById('lblPatientSex').textContent = t.lblPatientSex;
+            document.getElementById('optFemale').textContent = t.optFemale;
+            document.getElementById('optMale').textContent = t.optMale;
+            document.getElementById('lblHb').textContent = t.lblHb;
+            document.getElementById('lblRBC').textContent = t.lblRBC;
+            document.getElementById('lblMCV').textContent = t.lblMCV;
+            document.getElementById('lblMCH').textContent = t.lblMCH;
+            document.getElementById('lblRDW').textContent = t.lblRDW;
+            document.getElementById('uiToggleConfirmatoryText').textContent = t.toggleConfirmatory;
+            document.getElementById('uiToggleGeneticText').textContent = t.toggleGenetic;
+            document.getElementById('lblHBBGenotype').textContent = t.lblHBBGenotype;
+            document.getElementById('lblHBAGenotype').textContent = t.lblHBAGenotype;
+            document.getElementById('lblSpecificMutation').textContent = t.lblSpecificMutation;
+            document.getElementById('uiMolBadge').querySelector('span').textContent = t.molBadge;
+
+            // Update HBB & HBA select options
+            Object.keys(t.hbbOptions).forEach(k => {
+                const el = document.getElementById(`optHBB_${k}`);
+                if (el) el.textContent = t.hbbOptions[k];
+            });
+            Object.keys(t.hbaOptions).forEach(k => {
+                const el = document.getElementById(`optHBA_${k}`);
+                if (el) el.textContent = t.hbaOptions[k];
+            });
+
+            document.getElementById('lblFerritin').innerHTML = `${t.lblFerritin} <span class="text-slate-400 font-normal" dir="ltr">ng/mL</span>`;
+            document.getElementById('lblHbVariant').textContent = t.lblHbVariant;
+            document.getElementById('optVarNone').textContent = t.optVarNone;
+            document.getElementById('optVarHbS').textContent = t.optVarHbS;
+            document.getElementById('optVarHbE').textContent = t.optVarHbE;
+            document.getElementById('optVarHbC').textContent = t.optVarHbC;
+            document.getElementById('lblFamilyHistory').textContent = t.lblFamilyHistory;
+            document.getElementById('uiSubmitBtnText').textContent = t.submitBtn;
+
+            // Empty State
+            document.getElementById('uiEmptyTitle').textContent = t.emptyTitle;
+            document.getElementById('uiEmptyDesc').textContent = t.emptyDesc;
+            document.getElementById('btnEmptySampleTrait').textContent = t.emptyBtnTrait;
+            document.getElementById('btnEmptySampleAlpha').textContent = t.emptyBtnAlpha;
+            document.getElementById('btnEmptySampleIDA').textContent = t.emptyBtnIDA;
+            document.getElementById('btnEmptySampleNormal').textContent = t.emptyBtnNormal;
+
+            // Results Headers
+            document.getElementById('copyBtnText').textContent = t.copyBtn;
+            document.getElementById('downloadBtnText').textContent = t.downloadBtn;
+            document.getElementById('printBtnText').textContent = t.printBtn;
+            document.getElementById('uiRecTitle').textContent = t.recTitle;
+            document.getElementById('uiScatterTitle').textContent = t.scatterTitle;
+            document.getElementById('uiScatterSub').textContent = t.scatterSub;
+            document.getElementById('uiIndicesTitle').textContent = t.indicesTitle;
+            document.getElementById('uiIndicesSub').textContent = t.indicesSub;
+            document.getElementById('uiMorphTitle').textContent = t.morphTitle;
+
+            // Genetics Tab
+            document.getElementById('uiGenTitle').textContent = t.genTitle;
+            document.getElementById('uiGenDesc').textContent = t.genDesc;
+            document.getElementById('lblParent1').textContent = t.lblParent1;
+            document.getElementById('lblParent2').textContent = t.lblParent2;
+            document.getElementById('p1OptNormal').textContent = t.optParentNormal;
+            document.getElementById('p1OptTrait').textContent = t.optParentTrait;
+            document.getElementById('p1OptMajor').textContent = t.optParentMajor;
+            document.getElementById('p2OptNormal').textContent = t.optParentNormal;
+            document.getElementById('p2OptTrait').textContent = t.optParentTrait;
+            document.getElementById('p2OptMajor').textContent = t.optParentMajor;
+            document.getElementById('btnGenModeStandard').textContent = t.genModeStandard;
+            document.getElementById('btnGenModeMolecular').textContent = t.genModeMolecular;
+            document.getElementById('lblMolParent1').textContent = t.lblMolParent1;
+            document.getElementById('lblMolParent2').textContent = t.lblMolParent2;
+
+            // Update Molecular Couple Options
+            ['molParent1Select', 'molParent2Select'].forEach(selId => {
+                const sel = document.getElementById(selId);
+                Array.from(sel.options).forEach(opt => {
+                    if (t.molCoupleOptions[opt.value]) {
+                        opt.textContent = t.molCoupleOptions[opt.value];
+                    }
+                });
+            });
+
+            document.getElementById('uiOffspringTitle').textContent = t.offspringTitle;
+
+            // Footer & Toast position
+            document.getElementById('uiFooterLeft').textContent = t.footerLeft;
+            document.getElementById('uiFooterRight').textContent = t.footerRight;
+            const toast = document.getElementById('toastNotification');
+            if (isAr) {
+                toast.classList.remove('right-5');
+                toast.classList.add('left-5');
+            } else {
+                toast.classList.remove('left-5');
+                toast.classList.add('right-5');
+            }
+
+            // Re-render active calculations if present
+            updateGeneticCalculator();
+            if (!resultsPanel.classList.contains('hidden')) {
+                runScreeningAnalysis();
+            }
+        }
+
+        // --- Tab Navigation Logic ---
+        tabScreening.addEventListener('click', () => {
+            tabScreening.className = "flex-1 py-2 px-4 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm transition-all";
+            tabGenetics.className = "flex-1 py-2 px-4 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all";
+            viewScreening.classList.remove('hidden');
+            viewGenetics.classList.add('hidden');
+        });
+
+        tabGenetics.addEventListener('click', () => {
+            tabGenetics.className = "flex-1 py-2 px-4 rounded-lg text-sm font-semibold bg-white text-slate-900 shadow-sm transition-all";
+            tabScreening.className = "flex-1 py-2 px-4 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all";
+            viewGenetics.classList.remove('hidden');
+            viewScreening.classList.add('hidden');
+            updateGeneticCalculator();
+        });
+
+        // --- Toggle Confirmatory HPLC / Iron Fields ---
+        toggleConfirmatory.addEventListener('click', () => {
+            const isHidden = confirmatoryFields.classList.contains('hidden');
+            if (isHidden) {
+                confirmatoryFields.classList.remove('hidden');
+                confirmatoryFields.classList.add('grid');
+                chevronConfirmatory.classList.add('rotate-180');
+            } else {
+                confirmatoryFields.classList.add('hidden');
+                confirmatoryFields.classList.remove('grid');
+                chevronConfirmatory.classList.remove('rotate-180');
+            }
+        });
+
+        // --- Toggle Molecular / DNA Genotyping Fields ---
+        toggleGeneticData.addEventListener('click', () => {
+            const isHidden = geneticDataFields.classList.contains('hidden');
+            if (isHidden) {
+                geneticDataFields.classList.remove('hidden');
+                geneticDataFields.classList.add('grid');
+                chevronGeneticData.classList.add('rotate-180');
+            } else {
+                geneticDataFields.classList.add('hidden');
+                geneticDataFields.classList.remove('grid');
+                chevronGeneticData.classList.remove('rotate-180');
+            }
+        });
+
+        // --- Sample Cases Loader ---
+        function loadSample(type) {
+            const t = i18n[currentLang];
+            if (type === 'trait') {
+                document.getElementById('patientName').value = t.sampleNameTrait;
+                document.getElementById('patientSex').value = "female";
+                document.getElementById('inputHb').value = "11.1";
+                document.getElementById('inputRBC').value = "5.82";
+                document.getElementById('inputMCV').value = "63.4";
+                document.getElementById('inputMCH').value = "19.1";
+                document.getElementById('inputRDW').value = "13.9";
+                document.getElementById('inputHbA2').value = "5.4";
+                document.getElementById('inputHbF').value = "1.6";
+                document.getElementById('inputFerritin').value = "78";
+                document.getElementById('inputHbVariant').value = "none";
+                document.getElementById('inputHBBGenotype').value = "beta0_trait";
+                document.getElementById('inputHBAGenotype').value = "normal";
+                document.getElementById('inputSpecificMutation').value = "HBB:c.92+1G>A (IVS-I-1)";
+                document.getElementById('familyHistory').checked = true;
+                
+                confirmatoryFields.classList.remove('hidden');
+                confirmatoryFields.classList.add('grid');
+                chevronConfirmatory.classList.add('rotate-180');
+                geneticDataFields.classList.remove('hidden');
+                geneticDataFields.classList.add('grid');
+                chevronGeneticData.classList.add('rotate-180');
+            } else if (type === 'alpha') {
+                document.getElementById('patientName').value = t.sampleNameAlpha;
+                document.getElementById('patientSex').value = "male";
+                document.getElementById('inputHb').value = "12.8";
+                document.getElementById('inputRBC').value = "6.10";
+                document.getElementById('inputMCV').value = "67.2";
+                document.getElementById('inputMCH').value = "21.0";
+                document.getElementById('inputRDW').value = "13.5";
+                document.getElementById('inputHbA2').value = "2.4";
+                document.getElementById('inputHbF').value = "0.6";
+                document.getElementById('inputFerritin').value = "95";
+                document.getElementById('inputHbVariant').value = "none";
+                document.getElementById('inputHBBGenotype').value = "normal";
+                document.getElementById('inputHBAGenotype').value = "trait_cis";
+                document.getElementById('inputSpecificMutation').value = "--MED / αα (2-gene cis deletion)";
+                document.getElementById('familyHistory').checked = true;
+
+                confirmatoryFields.classList.remove('hidden');
+                confirmatoryFields.classList.add('grid');
+                chevronConfirmatory.classList.add('rotate-180');
+                geneticDataFields.classList.remove('hidden');
+                geneticDataFields.classList.add('grid');
+                chevronGeneticData.classList.add('rotate-180');
+            } else if (type === 'ida') {
+                document.getElementById('patientName').value = t.sampleNameIDA;
+                document.getElementById('patientSex').value = "female";
+                document.getElementById('inputHb').value = "9.6";
+                document.getElementById('inputRBC').value = "4.15";
+                document.getElementById('inputMCV').value = "68.0";
+                document.getElementById('inputMCH').value = "21.5";
+                document.getElementById('inputRDW').value = "18.4";
+                document.getElementById('inputHbA2').value = "2.2";
+                document.getElementById('inputHbF').value = "0.5";
+                document.getElementById('inputFerritin').value = "9";
+                document.getElementById('inputHbVariant').value = "none";
+                document.getElementById('inputHBBGenotype').value = "untested";
+                document.getElementById('inputHBAGenotype').value = "untested";
+                document.getElementById('inputSpecificMutation').value = "";
+                document.getElementById('familyHistory').checked = false;
+
+                confirmatoryFields.classList.remove('hidden');
+                confirmatoryFields.classList.add('grid');
+                chevronConfirmatory.classList.add('rotate-180');
+            } else if (type === 'normal') {
+                document.getElementById('patientName').value = t.sampleNameNormal;
+                document.getElementById('patientSex').value = "male";
+                document.getElementById('inputHb').value = "15.1";
+                document.getElementById('inputRBC').value = "5.05";
+                document.getElementById('inputMCV').value = "88.5";
+                document.getElementById('inputMCH').value = "29.9";
+                document.getElementById('inputRDW').value = "12.6";
+                document.getElementById('inputHbA2').value = "";
+                document.getElementById('inputHbF').value = "";
+                document.getElementById('inputFerritin').value = "";
+                document.getElementById('inputHbVariant').value = "none";
+                document.getElementById('inputHBBGenotype').value = "normal";
+                document.getElementById('inputHBAGenotype').value = "normal";
+                document.getElementById('inputSpecificMutation').value = "";
+                document.getElementById('familyHistory').checked = false;
+            }
+            runScreeningAnalysis();
+            showToast(t.toastSample);
+        }
+
+        function resetForm() {
+            cbcForm.reset();
+            emptyResultsState.classList.remove('hidden');
+            resultsPanel.classList.add('hidden');
+            resultsPanel.classList.remove('lg:col-span-7');
+            showToast(i18n[currentLang].toastCleared);
+        }
+
+        // --- Form Submit Handler ---
+        cbcForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            runScreeningAnalysis();
+        });
+
+        // --- Core Hematological Calculation & Screening Logic ---
+        function runScreeningAnalysis() {
+            const t = i18n[currentLang];
+            const isAr = currentLang === 'ar';
+
+            const name = document.getElementById('patientName').value.trim() || t.anonymous;
+            const sex = document.getElementById('patientSex').value;
+            const hb = parseFloat(document.getElementById('inputHb').value);
+            const rbc = parseFloat(document.getElementById('inputRBC').value);
+            const mcv = parseFloat(document.getElementById('inputMCV').value);
+            const mch = parseFloat(document.getElementById('inputMCH').value);
+            const rdw = parseFloat(document.getElementById('inputRDW').value);
+            const hba2 = parseFloat(document.getElementById('inputHbA2').value);
+            const hbf = parseFloat(document.getElementById('inputHbF').value);
+            const ferritin = parseFloat(document.getElementById('inputFerritin').value);
+            const hbVariant = document.getElementById('inputHbVariant').value;
+            const hbbGeno = document.getElementById('inputHBBGenotype').value;
+            const hbaGeno = document.getElementById('inputHBAGenotype').value;
+            const specificMut = document.getElementById('inputSpecificMutation').value.trim();
+            const famHx = document.getElementById('familyHistory').checked;
+
+            if (isNaN(hb) || isNaN(rbc) || isNaN(mcv) || isNaN(mch)) {
+                showToast(t.toastInvalid);
+                return;
+            }
+
+            // Update Print Header Metadata
+            document.getElementById('printDate').textContent = new Date().toLocaleDateString(isAr ? 'ar-SA' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+            document.getElementById('printPatientMeta').textContent = `${name} • ${sex === 'male' ? (isAr ? 'ذكر' : 'Male') : (isAr ? 'أنثى' : 'Female')}`;
+            
+            const hbLowerLimit = sex === 'male' ? 13.5 : 12.0;
+            const isAnemic = hb < hbLowerLimit;
+            const isMicrocytic = mcv < 80.0;
+            const isHypochromic = mch < 27.0;
+
+            // Compute Validated Hematological Discrimination Indices
+            const mentzer = mcv / rbc;
+            const shineLal = (mcv * mcv * mch) / 100.0;
+            const englandFraser = mcv - rbc - (5.0 * hb) - 3.4;
+            const srivastava = mch / rbc;
+
+            const indicesList = [
+                {
+                    name: t.indices.mentzer.name,
+                    value: mentzer.toFixed(2),
+                    formula: "MCV / RBC",
+                    cutoff: "< 13",
+                    favorsThal: mentzer < 13,
+                    desc: mentzer < 13 ? t.indices.mentzer.pos : t.indices.mentzer.neg
+                },
+                {
+                    name: t.indices.shineLal.name,
+                    value: shineLal.toFixed(0),
+                    formula: "(MCV² × MCH) / 100",
+                    cutoff: "< 1530",
+                    favorsThal: shineLal < 1530,
+                    desc: shineLal < 1530 ? t.indices.shineLal.pos : t.indices.shineLal.neg
+                },
+                {
+                    name: t.indices.ef.name,
+                    value: englandFraser.toFixed(2),
+                    formula: "MCV - RBC - (5 × Hb) - 3.4",
+                    cutoff: "< 0",
+                    favorsThal: englandFraser < 0,
+                    desc: englandFraser < 0 ? t.indices.ef.pos : t.indices.ef.neg
+                },
+                {
+                    name: t.indices.srivastava.name,
+                    value: srivastava.toFixed(2),
+                    formula: "MCH / RBC",
+                    cutoff: "< 3.8",
+                    favorsThal: srivastava < 3.8,
+                    desc: srivastava < 3.8 ? t.indices.srivastava.pos : t.indices.srivastava.neg
+                }
+            ];
+
+            if (!isNaN(rdw) && rdw > 0) {
+                const greenKing = (mcv * mcv * rdw) / (100.0 * hb);
+                indicesList.push({
+                    name: t.indices.gk.name,
+                    value: greenKing.toFixed(1),
+                    formula: "(MCV² × RDW) / (100 × Hb)",
+                    cutoff: "< 65",
+                    favorsThal: greenKing < 65,
+                    desc: greenKing < 65 ? t.indices.gk.pos : t.indices.gk.neg
+                });
+            }
+
+            const thalPositiveCount = indicesList.filter(i => i.favorsThal).length;
+            const totalIndices = indicesList.length;
+
+            // Clinical Pitfall Alerts (Iron Masking on HbA2 or Abnormal Hemoglobin Variants)
+            const pitfallAlert = document.getElementById('clinicalPitfallAlert');
+            const pitfallText = document.getElementById('clinicalPitfallText');
+            const pitfallMessages = [];
+
+            if (!isNaN(ferritin) && ferritin < 15 && !isNaN(hba2) && hba2 >= 2.8 && hba2 < 3.5) {
+                pitfallMessages.push(isAr
+                    ? `<strong>تنبيه إخفاء الحديد (Iron-Masking Pitfall):</strong> الفيريتين منخفض جداً (${ferritin} ng/mL) مع نسبة HbA₂ حدية (${hba2.toFixed(1)}%). قد يؤدي نقص الحديد الشديد إلى خفض نسبة HbA₂ بشكل كاذب؛ يُنصح بإعادة فحص HPLC بعد تعويض الحديد.`
+                    : `<strong>Iron-Masking Pitfall Alert:</strong> Ferritin is low (${ferritin} ng/mL) alongside a borderline HbA₂ (${hba2.toFixed(1)}%). Severe iron deficiency can suppress HbA₂ levels; repeat HPLC after iron repletion.`
+                );
+            }
+
+            if (hbVariant === 'hbs') {
+                pitfallMessages.push(isAr
+                    ? `<strong>متغير هيموغلوبين S (HbS):</strong> يتطلب تقييم احتمالية اجتماع سمة المنجلية مع بيتا-ثلاسيميا (Sickle-β Thalassemia) وفحص الشريك جينياً ومخبرياً.`
+                    : `<strong>HbS Variant Detected:</strong> Evaluate for compound heterozygosity with β-thalassemia (Sickle-β Thalassemia) and perform partner screening.`
+                );
+            } else if (hbVariant === 'hbe') {
+                pitfallMessages.push(isAr
+                    ? `<strong>متغير هيموغلوبين E (HbE):</strong> قد يترافق HbE مع صغر حجم الكريات؛ في حال اجتماعه مع بيتا-ثلاسيميا (HbE/β-Thalassemia) قد يظهر طيف سريري يتراوح بين المعتدل والشديد.`
+                    : `<strong>HbE Variant Detected:</strong> HbE can cause mild microcytosis and may interact with β-thalassemia (HbE/β-Thalassemia) to produce variable clinical severity.`
+                );
+            } else if (hbVariant === 'hbc') {
+                pitfallMessages.push(isAr
+                    ? `<strong>متغير هيموغلوبين (HbC / HbD / HbO-Arab):</strong> يُنصح بتأكيد نوع المتغير عبر الفصل الكهربائي الشعري أو التحليل الجزيئي وتقييم الحالة الوراثية للشريك.`
+                    : `<strong>HbC / HbD / HbO-Arab Variant Detected:</strong> Confirm variant identity via capillary electrophoresis or DNA analysis and evaluate partner status.`
+                );
+            }
+
+            if (pitfallMessages.length > 0) {
+                pitfallAlert.classList.remove('hidden');
+                pitfallText.innerHTML = pitfallMessages.join('<br class="my-1">');
+            } else {
+                pitfallAlert.classList.add('hidden');
+                pitfallText.innerHTML = '';
+            }
+
+            // Determine Overall Risk Classification (Molecular DNA data overrides screening indices when provided)
+            let riskLevel = "low";
+            let badgeText = "";
+            let titleText = "";
+            let summaryText = "";
+            let recommendations = [];
+
+            const hasHBB = hbbGeno !== 'untested';
+            const hasHBA = hbaGeno !== 'untested';
+            const hasMolecularData = hasHBB || hasHBA || specificMut.length > 0;
+
+            // Render Molecular DNA Result Card if DNA data is provided
+            const molCard = document.getElementById('molecularResultCard');
+            const molText = document.getElementById('molecularResultText');
+            const molTag = document.getElementById('molVariantTag');
+
+            if (hasMolecularData) {
+                molCard.classList.remove('hidden');
+                molTag.textContent = specificMut || `${hasHBB ? hbbGeno.toUpperCase() : ''} ${hasHBA ? hbaGeno.toUpperCase() : ''}`.trim();
+                let molNotes = [];
+
+                if (hbbGeno === 'beta0_trait' || hbbGeno === 'betaplus_trait') {
+                    molNotes.push(isAr
+                        ? `<strong>تأكيد جيني لسمة بيتا-ثلاسيميا (${hbbGeno === 'beta0_trait' ? 'β/β⁰' : 'β/β⁺'}):</strong> وجود أليل بيتا-ثلاسيميا واحد. في حال زواج حاملي β⁰ و β⁰ أو β⁺، هناك خطر 25% لإنجاب طفل مصاب ببيتا-ثلاسيميا كبرى أو وسطى.`
+                        : `<strong>Confirmed β-Thalassemia Carrier (${hbbGeno === 'beta0_trait' ? 'β/β⁰' : 'β/β⁺'}):</strong> Heterozygous HBB pathogenic variant identified. Partner HBB sequencing is mandatory before pregnancy to evaluate the 25% risk of β-Thalassemia Major/Intermedia.`
+                    );
+                } else if (hbbGeno === 'beta_major') {
+                    molNotes.push(isAr
+                        ? `<strong>تشخيص جزيئي لبيتا-ثلاسيميا الكبرى/الوسطى (β⁰/β⁰ أو β⁰/β⁺):</strong> طفرتان ممرضتان في جين HBB. جميع الأبناء سيرثون أليلاً مصاباً على الأقل.`
+                        : `<strong>Molecular β-Thalassemia Major/Intermedia (β⁰/β⁰ or β⁰/β⁺):</strong> Biallelic HBB pathogenic variants detected. All offspring will inherit at least one mutated β-globin allele.`
+                    );
+                } else if (hbbGeno === 'hbs_trait' || hbbGeno === 'hbe_trait' || hbbGeno === 'compound_sb') {
+                    molNotes.push(isAr
+                        ? `<strong>متغير هيموغلوبين بنيوي في جين HBB (${t.hbbOptions[hbbGeno]}):</strong> يجب فحص الشريك لتقييم خطر اعتلالات الهيموغلوبين المركبة (مثل Sickle-β Thalassemia أو HbE/β-Thalassemia).`
+                        : `<strong>Structural HBB Variant (${t.hbbOptions[hbbGeno]}):</strong> Partner screening is required to assess compound heterozygosity risks (e.g., Sickle-β Thalassemia or HbE/β-Thalassemia).`
+                    );
+                } else if (hbbGeno === 'normal') {
+                    molNotes.push(isAr
+                        ? `<strong>جين بيتا-غلوبين طبيعي (β/β):</strong> تم استبعاد طفرات بيتا-ثلاسيميا الشائعة في جين HBB.`
+                        : `<strong>Normal HBB Genotype (β/β):</strong> Common β-thalassemia point mutations and deletions excluded.`
+                    );
+                }
+
+                if (hbaGeno === 'trait_cis') {
+                    molNotes.push(isAr
+                        ? `<strong>حذف جينين بوضعية cis في ألفا-غلوبين (--/αα):</strong> أهمية إنجابية عالية! إذا كان الشريك يحمل أيضاً حذف cis (--/αα)، فهناك خطر 25% لحدوث متلازمة موه الجنين (Hb Bart's Hydrops Fetalis) المميتة.`
+                        : `<strong>α⁰-Thalassemia cis-Deletion (--/αα):</strong> High reproductive significance! If the partner also carries a cis-deletion (--/αα), each pregnancy carries a 25% risk of lethal Hb Bart's Hydrops Fetalis (--/--).`
+                    );
+                } else if (hbaGeno === 'trait_trans') {
+                    molNotes.push(isAr
+                        ? `<strong>حذف جينين بوضعية trans في ألفا-غلوبين (-α/-α):</strong> سمة ألفا-ثلاسيميا متماثلة اللواقح؛ لا تسبب متلازمة Hb Bart's مع حامل مماثل (-α/-α) لكنها تسبب صغر كريات خفيف.`
+                        : `<strong>α⁺-Thalassemia trans-Deletion (-α/-α):</strong> Homozygous α⁺ deletion; causes mild microcytosis but does not carry risk of Hb Bart's hydrops unless paired with a cis-deletion (--/αα).`
+                    );
+                } else if (hbaGeno === 'silent') {
+                    molNotes.push(isAr
+                        ? `<strong>حامل صامت لألفا-ثلاسيميا (-α/αα):</strong> حذف جين واحد فقط؛ غالباً ما تكون صورة الدم و MCV طبيعية تماماً.`
+                        : `<strong>Silent α⁺-Thalassemia Carrier (-α/αα):</strong> Single α-globin gene deletion; CBC and MCV are frequently within normal limits.`
+                    );
+                } else if (hbaGeno === 'hbh') {
+                    molNotes.push(isAr
+                        ? `<strong>مرض هيموغلوبين H (--/-α):</strong> حذف 3 من أصل 4 جينات ألفا-غلوبين؛ يسبب فقر دم انحلالي مزمن يتطلب متابعة أمراض الدم.`
+                        : `<strong>Hemoglobin H Disease (--/-α):</strong> Deletion of 3 out of 4 α-globin genes; causes chronic hemolytic anemia requiring hematology follow-up.`
+                    );
+                } else if (hbaGeno === 'normal') {
+                    molNotes.push(isAr
+                        ? `<strong>مجموعة ألفا-غلوبين طبيعية (αα/αα):</strong> جميع جينات ألفا الأربعة سليمة.`
+                        : `<strong>Normal HBA1/HBA2 Cluster (αα/αα):</strong> All four α-globin genes intact.`
+                    );
+                }
+
+                // Co-inheritance clinical pearl (Alpha + Beta together)
+                if ((hbbGeno === 'beta0_trait' || hbbGeno === 'betaplus_trait' || hbbGeno === 'beta_major') &&
+                    (hbaGeno === 'silent' || hbaGeno === 'trait_trans' || hbaGeno === 'trait_cis')) {
+                    molNotes.push(isAr
+                        ? `<strong>ملاحظة الوراثة المشتركة (α + β):</strong> وجود حذف في جينات ألفا مع سمة بيتا-ثلاسيميا يقلل من عدم توازن سلاسل الغلوبين، وقد يؤدي إلى تحسن ظاهري في MCV أو تخفيف حدة فقر الدم.`
+                        : `<strong>α/β Co-Inheritance Effect:</strong> Co-inheriting α-globin deletions alongside β-thalassemia ameliorates globin chain imbalance and can partially normalize MCV or attenuate clinical severity.`
+                    );
+                }
+
+                molText.innerHTML = molNotes.join('<br class="my-1.5">') || (isAr ? `تم تسجيل الطفرة: ${specificMut}` : `Recorded variant: ${specificMut}`);
+            } else {
+                molCard.classList.add('hidden');
+            }
+
+            // Priority Classification using Molecular DNA if available
+            if (hbbGeno === 'beta_major' || hbbGeno === 'compound_sb' || hbaGeno === 'hbh') {
+                riskLevel = "confirmed_beta";
+                badgeText = isAr ? "تشخيص جزيئي مؤكد • اعتلال هيموغلوبين سريري" : "Molecularly Confirmed • Clinically Significant Genotype";
+                titleText = isAr ? "تأكيد جيني للإصابة باعتلال الثلاسيميا / الهيموغلوبين" : "Confirmed Thalassemia / Hemoglobinopathy Genotype";
+                summaryText = isAr
+                    ? `أظهر التحليل الجزيئي (DNA) نمطاً جينياً ممرضاً (${hasHBB && hbbGeno !== 'normal' ? t.hbbOptions[hbbGeno] : t.hbaOptions[hbaGeno]}). يُعد التحليل الجيني المعيار الذهبي النهائي للتشخيص.`
+                    : `Molecular DNA genotyping confirms a clinically significant genotype (${hasHBB && hbbGeno !== 'normal' ? t.hbbOptions[hbbGeno] : t.hbaOptions[hbaGeno]}). DNA genotyping supersedes screening indices as the definitive diagnostic standard.`;
+                recommendations = isAr ? [
+                    "المتابعة المنتظمة في عيادة أمراض الدم المتخصصة لمراقبة الهيموغلوبين ومخزون الحديد.",
+                    "تقديم الاستشارة الوراثية الشاملة للمريض ولأفراد الأسرة من الدرجة الأولى.",
+                    "فحص الشريك جينياً قبل الزواج أو الإنجاب."
+                ] : [
+                    "Maintain regular follow-up with a specialized hematology clinic to monitor hemoglobin and iron overload.",
+                    "Provide comprehensive genetic counseling for the patient and first-degree relatives.",
+                    "Perform molecular partner screening prior to family planning."
+                ];
+            } else if (hbbGeno === 'beta0_trait' || hbbGeno === 'betaplus_trait' || hbbGeno === 'hbs_trait' || hbbGeno === 'hbe_trait') {
+                riskLevel = "confirmed_beta";
+                badgeText = isAr ? "تأكيد جيني (DNA) • حامل للسمة الوراثية" : "DNA Confirmed • HBB Carrier State";
+                titleText = isAr ? `حامل مؤكد جينياً: ${t.hbbOptions[hbbGeno]}` : `Molecularly Confirmed Carrier: ${t.hbbOptions[hbbGeno]}`;
+                summaryText = isAr
+                    ? `أكد فحص الحمض النووي (HBB Genotyping) وجود أليل حامل للسمة الوراثية. يتمتع حاملو السمة بصحة جيدة ولا يحتاجون لعلاج، ولكن الفحص الجيني للشريك ضروري لتقييم مخاطر الإنجاب.`
+                    : `HBB DNA sequencing confirms heterozygous carrier status. Carriers are clinically asymptomatic and require no treatment, but partner genotyping is essential to evaluate offspring risks.`;
+                recommendations = isAr ? [
+                    "إجراء فحص الهيموغلوبين والتحليل الجيني للشريك قبل الزواج أو الحمل.",
+                    "تجنب وصف مكملات الحديد دون إثبات نقص الفيريتين مخبرياً.",
+                    "تزويد المريض ببطاقة أو تقرير يوضح النمط الجيني الدقيق."
+                ] : [
+                    "Perform partner HPLC and HBB molecular testing prior to marriage or pregnancy.",
+                    "Avoid empiric iron supplementation unless serum ferritin confirms concurrent iron deficiency.",
+                    "Provide the patient with a formal genetic carrier report documenting the exact variant."
+                ];
+            } else if (hbaGeno === 'trait_cis' || hbaGeno === 'trait_trans' || hbaGeno === 'silent') {
+                riskLevel = "suspected_alpha";
+                badgeText = isAr ? "تأكيد جيني (DNA) • حامل سمة ألفا-ثلاسيميا" : "DNA Confirmed • α-Thalassemia Carrier";
+                titleText = isAr ? `حامل مؤكد جينياً: ${t.hbaOptions[hbaGeno]}` : `Molecularly Confirmed: ${t.hbaOptions[hbaGeno]}`;
+                summaryText = isAr
+                    ? `أكد التحليل الجزيئي لحذف جينات ألفا (Gap-PCR/MLPA) النمط الجيني (${t.hbaOptions[hbaGeno]}). هذا يفسر صغر حجم الكريات مع بقاء نسبة HbA₂ طبيعية.`
+                    : `Molecular α-globin deletion analysis (Gap-PCR/MLPA) confirms ${t.hbaOptions[hbaGeno]}, explaining microcytosis in the setting of normal HbA₂.`;
+                recommendations = isAr ? [
+                    hbaGeno === 'trait_cis' ? "نظراً لوجود حذف cis (--/αα)، يجب فحص جينات ألفا للشريك لتجنب خطر متلازمة موه الجنين (Hb Bart's)." : "فحص الشريك (CBC + فحص جينات ألفا) لتقييم مخاطر الإنجاب.",
+                    "عدم إعطاء الحديد إلا في حال وجود نقص حديد مثبت بالفيريتين."
+                ] : [
+                    hbaGeno === 'trait_cis' ? "Because a cis-deletion (--/αα) is present, molecular α-globin testing of the partner is critical to assess Hb Bart's hydrops fetalis risk." : "Offer partner CBC and α-globin genotyping to complete reproductive risk assessment.",
+                    "Avoid unnecessary iron therapy unless concurrent iron deficiency is confirmed."
+                ];
+            } else if (!isNaN(hba2) && hba2 >= 3.5) {
+                riskLevel = "confirmed_beta";
+                badgeText = isAr ? "ارتفاع HbA₂ • نمط سمة بيتا-ثلاسيميا" : "Elevated HbA₂ • β-Thalassemia Trait Pattern";
+                titleText = isAr ? "متوافق مع سمة بيتا-ثلاسيميا (حامل للصفة)" : "Consistent with β-Thalassemia Minor (Carrier)";
+                summaryText = isAr
+                    ? `نسبة HbA₂ مرتفعة عند ${hba2.toFixed(1)}% (الطبيعي <3.5%) بالتزامن مع صغر حجم الكريات (MCV ${mcv} fL) وإيجابية ${thalPositiveCount} من أصل ${totalIndices} مؤشرات تمييز. هذه النتائج تؤكد حالة حمل سمة بيتا-ثلاسيميا.`
+                    : `HbA₂ is elevated at ${hba2.toFixed(1)}% (reference <3.5%) alongside microcytosis (MCV ${mcv} fL) and ${thalPositiveCount}/${totalIndices} positive discrimination indices. This profile is diagnostic of β-thalassemia carrier status.`;
+                recommendations = isAr ? [
+                    "تقديم الاستشارة الوراثية وإجراء فحص الشريك (الرحلان الكهربائي للهيموغلوبين) قبل الزواج أو الإنجاب.",
+                    "تجنب وصف مكملات الحديد العشوائية ما لم يثبت وجود نقص حديد مرافق عبر فحص الفيريتين.",
+                    "توثيق حالة حمل السمة الوراثية في السجل الطبي الدائم للمريض."
+                ] : [
+                    "Provide formal genetic counseling and offer partner screening (Hb electrophoresis / HPLC) prior to family planning.",
+                    "Avoid unnecessary empiric iron supplementation unless concurrent iron deficiency is proven via serum ferritin.",
+                    "Document carrier status in the patient's permanent medical record."
+                ];
+            } else if (isMicrocytic && !isNaN(hba2) && hba2 < 3.5 && !isNaN(ferritin) && ferritin >= 30 && thalPositiveCount >= Math.ceil(totalIndices / 2)) {
+                // Explicit Alpha-Thalassemia Trait Pathway (Microcytosis + Normal Ferritin + Normal/Low HbA2)
+                riskLevel = "suspected_alpha";
+                badgeText = isAr ? "مخزون حديد طبيعي + HbA₂ طبيعي • اشتباه α-ثلاسيميا" : "Normal Ferritin & HbA₂ • Suspected α-Thalassemia Trait";
+                titleText = isAr ? "نمط متوافق مع سمة ألفا-ثلاسيميا (α-Thalassemia Minor)" : "Probable α-Thalassemia Trait (After Excluding IDA & β-Thal)";
+                summaryText = isAr
+                    ? `يوجد صغر واضح في حجم الكريات (MCV ${mcv} fL) مع إيجابية ${thalPositiveCount}/${totalIndices} مؤشرات للثلاسيميا، بينما مخزون الفيريتين طبيعي (${ferritin} ng/mL) ونسبة HbA₂ غير مرتفعة (${hba2.toFixed(1)}%). هذا النمط الكلاسيكي يشير بقوة إلى حمل سمة ألفا-ثلاسيميا.`
+                    : `Persistent microcytosis (MCV ${mcv} fL) with ${thalPositiveCount}/${totalIndices} thalassemia-favoring indices, normal iron stores (Ferritin ${ferritin} ng/mL), and non-elevated HbA₂ (${hba2.toFixed(1)}%) strongly points toward α-Thalassemia Trait.`;
+                recommendations = isAr ? [
+                    "إجراء الفحص الجزيئي لحذف جينات ألفا-غلوبين (α-Globin Gap-PCR / MLPA) للتمييز بين حذف جين واحد (-α/αα) أو جينين (--/αα أو -α/-α).",
+                    "فحص الشريك (CBC + HPLC + فحص جينات ألفا عند اللزوم) لتقييم خطر متلازمة موه الجنين (Hb Bart's Hydrops Fetalis) أو مرض HbH.",
+                    "تجنب إعطاء الحديد لعدم وجود نقص في الفيريتين."
+                ] : [
+                    "Order α-globin molecular genotyping (Gap-PCR / MLPA) to differentiate silent carrier (-α/αα) from α-thalassemia trait (--/αα or -α/-α).",
+                    "Screen partner to evaluate reproductive risk for Hemoglobin H disease or Hb Bart's hydrops fetalis (especially if cis-deletion --/αα is present).",
+                    "Avoid unnecessary iron therapy since serum ferritin is replete."
+                ];
+            } else if (!isNaN(ferritin) && ferritin < 15 && thalPositiveCount <= 2) {
+                riskLevel = "ida_likely";
+                badgeText = isAr ? "انخفاض الفيريتين • نمط عوز الحديد" : "Low Ferritin • Iron Deficiency Pattern";
+                titleText = isAr ? "متوافق مع فقر الدم بعوز الحديد (IDA)" : "Consistent with Iron Deficiency Anemia (IDA)";
+                summaryText = isAr
+                    ? `مخزون الفيريتين منخفض (${ferritin} ng/mL) مع ترجيح ${thalPositiveCount} من أصل ${totalIndices} مؤشرات للثلاسيميا. صغر حجم الكريات (MCV ${mcv} fL) ناتج بشكل أساسي عن نقص الحديد. ملاحظة: لا يمكن استبعاد وجود سمة ثلاسيميا مرافقة إلا بعد تصحيح مخزون الحديد.`
+                    : `Serum ferritin is depleted (${ferritin} ng/mL) with ${thalPositiveCount}/${totalIndices} indices favoring thalassemia. Microcytosis (MCV ${mcv} fL) is primarily driven by iron deficiency. Note: Co-existing silent thalassemia trait cannot be excluded until iron stores are repleted.`;
+                recommendations = isAr ? [
+                    "البدء بالعلاج التعويضي بالحديد وتقصي السبب الكامن وراء فقدان الحديد.",
+                    "إعادة فحص صورة الدم والرحلان الكهربائي (HPLC) بعد ارتفاع الفيريتين (>50 ng/mL)، لأن نقص الحديد الشديد قد يخفض نسبة HbA₂ بشكل كاذب.",
+                    "تقييم النظام الغذائي والتاريخ المرضي للجهاز الهضمي أو الدورة الشهرية."
+                ] : [
+                    "Initiate oral or parenteral iron replacement therapy and investigate underlying source of iron loss.",
+                    "Repeat CBC and Hemoglobin HPLC after ferritin normalizes (>50 ng/mL), as severe iron deficiency can falsely lower HbA₂.",
+                    "Assess dietary iron intake and gastrointestinal/menstrual history."
+                ];
+            } else if (!isMicrocytic && !isHypochromic && !isAnemic) {
+                riskLevel = "low";
+                badgeText = isAr ? "خطر منخفض • صورة دم طبيعية" : "Low Screening Risk • Normocytic Profile";
+                titleText = isAr ? "لا يوجد مؤشر لفقر الدم صغير الكريات" : "No Microcytic Anemia Detected";
+                summaryText = isAr
+                    ? `قيم الهيموغلوبين (${hb} g/dL) و MCV (${mcv} fL) و MCH (${mch} pg) ضمن الحدود الطبيعية. لا تشير نتائج تحليل الدم إلى وجود سمة بيتا-ثلاسيميا أو عوز الحديد.`
+                    : `Hemoglobin (${hb} g/dL), MCV (${mcv} fL), and MCH (${mch} pg) are within normal reference limits. Standard CBC parameters do not suggest β-thalassemia trait or iron deficiency anemia.`;
+                recommendations = isAr ? [
+                    famHx ? "نظراً لوجود تاريخ عائلي، يُنصح بإجراء الرحلان الكهربائي (HPLC) أو فحص جينات ألفا عند الرغبة بالفحص قبل الزواج (حيث قد يكون حاملو ألفا-ثلاسيميا الصامتة ذوي MCV طبيعي)." : "لا حاجة لفحوصات دم إضافية عاجلة بناءً على تحليل CBC.",
+                    "الاستمرار بالمتابعة الصحية الوقائية الدورية."
+                ] : [
+                    famHx ? "Due to positive family history/ancestry, consider HPLC or α-globin PCR if premarital/prenatal screening is desired (silent α-thalassemia carriers can have normal MCV)." : "No immediate hematological workup required based on CBC alone.",
+                    "Maintain routine preventive healthcare follow-up."
+                ];
+            } else if (isMicrocytic && thalPositiveCount >= Math.ceil(totalIndices / 2)) {
+                riskLevel = "high";
+                badgeText = isAr ? `اشتباه مرتفع (${thalPositiveCount}/${totalIndices} مؤشرات إيجابية)` : `High Suspicion (${thalPositiveCount}/${totalIndices} Indices Positive)`;
+                titleText = isAr ? "احتمالية مرتفعة لحمل سمة الثلاسيميا" : "High Probability of Thalassemia Trait";
+                summaryText = isAr
+                    ? `يوجد صغر واضح في حجم الكريات (MCV ${mcv} fL) مع مؤشر مينتزر ${mentzer.toFixed(2)} وترجيح ${thalPositiveCount} من أصل ${totalIndices} مؤشرات لوجود سمة الثلاسيميا بدلاً من فقر الدم بعوز الحديد.`
+                    : `Marked microcytosis (MCV ${mcv} fL) with a Mentzer Index of ${mentzer.toFixed(2)} and ${thalPositiveCount} of ${totalIndices} discrimination indices pointing toward Thalassemia Minor rather than Iron Deficiency Anemia.`;
+                recommendations = isAr ? [
+                    "طلب فحص الرحلان الكهربائي للهيموغلوبين (HPLC / Capillary Electrophoresis) لقياس نسب HbA₂ و HbF.",
+                    "طلب فحص الفيريتين (Serum Ferritin) وتشبع الترانسفيرين لاستبعاد وجود نقص حديد مرافق.",
+                    "إذا كانت نسبة HbA₂ طبيعية (<3.5%) مع استمرار صغر الكريات وسلامة مخزون الحديد، يُنصح بفحص طفرات ألفا-ثلاسيميا."
+                ] : [
+                    "Order Capillary Electrophoresis or High-Performance Liquid Chromatography (HPLC) to quantify HbA₂ and HbF.",
+                    "Order Serum Ferritin and Transferrin Saturation (TSAT) concurrently to rule out co-existing iron deficiency.",
+                    "If HbA₂ is normal (<3.5%) with persistent microcytosis and normal iron stores, evaluate for α-Thalassemia Trait via α-globin gene deletion analysis."
+                ];
+            } else {
+                riskLevel = "moderate";
+                badgeText = isAr ? `نمط متداخل / غير محدد (${thalPositiveCount}/${totalIndices} مؤشرات)` : `Indeterminate / Mixed Microcytic Pattern (${thalPositiveCount}/${totalIndices} Indices)`;
+                titleText = isAr ? "صغر حجم الكريات — يتطلب فحوصات تأكيدية" : "Microcytic / Hypochromic Profile — Further Testing Needed";
+                summaryText = isAr
+                    ? `يوجد انخفاض في MCV (${mcv} fL) أو MCH (${mch} pg) مع ترجيح ${thalPositiveCount} من ${totalIndices} مؤشرات للثلاسيميا. يحدث هذا التداخل في حالات عوز الحديد، أو سمة ألفا-ثلاسيميا، أو اجتماع الثلاسيميا مع نقص الحديد.`
+                    : `Reduced MCV (${mcv} fL) or MCH (${mch} pg) is present, with ${thalPositiveCount}/${totalIndices} indices favoring thalassemia. This overlap occurs in Iron Deficiency Anemia, α-Thalassemia Trait, or combined Thalassemia + IDA.`;
+                recommendations = isAr ? [
+                    "إجراء فحوصات الحديد (Serum Ferritin, Serum Iron, TIBC/TSAT) أولاً.",
+                    "إجراء الرحلان الكهربائي للهيموغلوبين (HPLC) لتقييم HbA₂ و HbF ومتغيرات الهيموغلوبين الأخرى (مثل HbE أو HbS).",
+                    "إجراء فحص الشريك إذا كان المريض في سن الإنجاب أو مقبلاً على الزواج."
+                ] : [
+                    "Obtain Serum Ferritin, Serum Iron, and TIBC/Transferrin Saturation first.",
+                    "Perform Hemoglobin HPLC / Electrophoresis to evaluate HbA₂, HbF, and hemoglobin variants (e.g., HbE, HbS, HbC).",
+                    "Consider partner screening if the patient is of reproductive age."
+                ];
+            }
+
+            // Apply UI Styling based on Risk Level
+            const banner = document.getElementById('riskBannerCard');
+            const badge = document.getElementById('riskBadge');
+
+            if (riskLevel === 'high' || riskLevel === 'confirmed_beta') {
+                banner.className = "rounded-2xl border border-rose-200 bg-rose-50/70 p-5 sm:p-6 shadow-sm transition-all";
+                badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2 bg-rose-600 text-white";
+            } else if (riskLevel === 'suspected_alpha') {
+                banner.className = "rounded-2xl border border-indigo-200 bg-indigo-50/70 p-5 sm:p-6 shadow-sm transition-all";
+                badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2 bg-indigo-600 text-white";
+            } else if (riskLevel === 'moderate' || riskLevel === 'ida_likely') {
+                banner.className = "rounded-2xl border border-amber-200 bg-amber-50/70 p-5 sm:p-6 shadow-sm transition-all";
+                badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2 bg-amber-500 text-white";
+            } else {
+                banner.className = "rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 sm:p-6 shadow-sm transition-all";
+                badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2 bg-emerald-600 text-white";
+            }
+
+            badge.textContent = badgeText;
+            document.getElementById('riskTitle').textContent = titleText;
+            document.getElementById('riskSummary').textContent = summaryText;
+
+            const recList = document.getElementById('recommendationsList');
+            recList.innerHTML = recommendations.map(rec => `
+                <li class="flex items-start gap-2">
+                    <span class="text-rose-500 font-bold mt-0.5">•</span>
+                    <span>${rec}</span>
+                </li>
+            `).join('');
+
+            // Render Indices Grid
+            document.getElementById('indexConsensusBadge').textContent = t.consensusText(thalPositiveCount, totalIndices);
+            const indicesGrid = document.getElementById('indicesGrid');
+            indicesGrid.innerHTML = indicesList.map(idx => `
+                <div class="p-4 rounded-xl border ${idx.favorsThal ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200 bg-slate-50/50'} flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-sm font-bold text-slate-900">${idx.name}</span>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md shrink-0 ${idx.favorsThal ? 'bg-rose-100 text-rose-700' : 'bg-slate-200 text-slate-700'}">
+                                ${idx.favorsThal ? t.thalPatternTag : t.nonThalTag}
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 font-mono mb-2" dir="ltr">${idx.formula} (${t.cutoffLabel}: ${idx.cutoff})</p>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-extrabold ${idx.favorsThal ? 'text-rose-600' : 'text-slate-800'} mb-1" dir="ltr">
+                            ${idx.value}
+                        </div>
+                        <p class="text-xs text-slate-600 leading-snug">${idx.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            // Render Morphology Parameter Bars
+            renderMorphologyBars({ hb, hbLowerLimit, rbc, mcv, mch, rdw, sex });
+
+            // Render 2D Diagnostic Scatter Plot (Mentzer vs RDW)
+            renderScatterPlot({ mentzer, rdw, isMicrocytic });
+
+            // Build Plain-Text Report for Clipboard
+            if (isAr) {
+                latestClinicalSummary = [
+                    `ملخص فحص الثلاسيميا (${new Date().toLocaleDateString('ar-SA')})`,
+                    `المريض: ${name} (${sex === 'male' ? 'ذكر' : 'أنثى'})`,
+                    `تحليل CBC: Hb ${hb} g/dL | RBC ${rbc} x10^12/L | MCV ${mcv} fL | MCH ${mch} pg${!isNaN(rdw) ? ` | RDW ${rdw}%` : ''}`,
+                    !isNaN(hba2) || !isNaN(ferritin) ? `فحوصات تأكيدية: ${!isNaN(hba2) ? `HbA2 ${hba2}% ` : ''}${!isNaN(hbf) ? `HbF ${hbf}% ` : ''}${!isNaN(ferritin) ? `Ferritin ${ferritin} ng/mL` : ''}` : null,
+                    hasMolecularData ? `التحليل الجيني (DNA): ${hasHBB ? t.hbbOptions[hbbGeno] : ''} ${hasHBA ? '| ' + t.hbaOptions[hbaGeno] : ''} ${specificMut ? '(' + specificMut + ')' : ''}` : null,
+                    `المؤشرات: Mentzer ${mentzer.toFixed(2)} | Shine & Lal ${shineLal.toFixed(0)} | England & Fraser ${englandFraser.toFixed(2)} | Srivastava ${srivastava.toFixed(2)}`,
+                    `التقييم: ${titleText} (${badgeText})`,
+                    `التوصيات:\n- ${recommendations.join('\n- ')}`
+                ].filter(Boolean).join('\n');
+            } else {
+                latestClinicalSummary = [
+                    `THALASSEMIA SCREENING SUMMARY (${new Date().toLocaleDateString()})`,
+                    `Patient: ${name} (${sex.toUpperCase()})`,
+                    `CBC: Hb ${hb} g/dL | RBC ${rbc} x10^12/L | MCV ${mcv} fL | MCH ${mch} pg${!isNaN(rdw) ? ` | RDW ${rdw}%` : ''}`,
+                    !isNaN(hba2) || !isNaN(ferritin) ? `Confirmatory: ${!isNaN(hba2) ? `HbA2 ${hba2}% ` : ''}${!isNaN(hbf) ? `HbF ${hbf}% ` : ''}${!isNaN(ferritin) ? `Ferritin ${ferritin} ng/mL` : ''}` : null,
+                    hasMolecularData ? `Molecular DNA: ${hasHBB ? t.hbbOptions[hbbGeno] : ''} ${hasHBA ? '| ' + t.hbaOptions[hbaGeno] : ''} ${specificMut ? '(' + specificMut + ')' : ''}` : null,
+                    `Indices: Mentzer ${mentzer.toFixed(2)} | Shine & Lal ${shineLal.toFixed(0)} | England & Fraser ${englandFraser.toFixed(2)} | Srivastava ${srivastava.toFixed(2)}`,
+                    `Assessment: ${titleText} (${badgeText})`,
+                    `Recommendations:\n- ${recommendations.join('\n- ')}`
+                ].filter(Boolean).join('\n');
+            }
+
+            // Show Results Panel
+            emptyResultsState.classList.add('hidden');
+            resultsPanel.classList.remove('hidden');
+            resultsPanel.classList.remove('lg:col-span-12');
+            resultsPanel.classList.add('lg:col-span-7');
+        }
+
+        // --- 2D Diagnostic Quadrant Scatter Plot (Mentzer Index vs RDW-CV) ---
+        function renderScatterPlot({ mentzer, rdw, isMicrocytic }) {
+            const sq = i18n[currentLang].scatterQuadrants;
+            const hasRDW = !isNaN(rdw);
+            const effectiveRDW = hasRDW ? rdw : 14.0;
+
+            // Clamp coordinates to plot bounds: Mentzer [6 .. 22], RDW [10 .. 22]
+            const xMin = 6, xMax = 22, xCutoff = 13.0;
+            const yMin = 10, yMax = 22, yCutoff = 15.0;
+
+            const clampedMentzer = Math.min(xMax, Math.max(xMin, mentzer));
+            const clampedRDW = Math.min(yMax, Math.max(yMin, effectiveRDW));
+
+            // SVG coordinate system: viewBox 0 0 600 280
+            const padL = 55, padR = 25, padT = 25, padB = 42;
+            const plotW = 600 - padL - padR; // 520
+            const plotH = 280 - padT - padB; // 213
+
+            const toX = (val) => padL + ((val - xMin) / (xMax - xMin)) * plotW;
+            const toY = (val) => padT + plotH - ((val - yMin) / (yMax - yMin)) * plotH;
+
+            const cutX = toX(xCutoff);
+            const cutY = toY(yCutoff);
+            const ptX = toX(clampedMentzer);
+            const ptY = toY(clampedRDW);
+
+            // Determine active quadrant label
+            let activeQuad = "";
+            if (!isMicrocytic) {
+                activeQuad = sq.qNormal;
+            } else if (mentzer < 13 && effectiveRDW <= 15) {
+                activeQuad = sq.qThal;
+            } else if (mentzer >= 13 && effectiveRDW > 15) {
+                activeQuad = sq.qIDA;
+            } else if (mentzer < 13 && effectiveRDW > 15) {
+                activeQuad = sq.qMixed;
+            } else {
+                activeQuad = sq.qNormal;
+            }
+            document.getElementById('scatterBadge').textContent = activeQuad;
+
+            const svgHTML = `
+                <svg viewBox="0 0 600 280" class="w-full h-auto max-h-[280px] select-none" dir="ltr">
+                    <!-- Quadrant Backgrounds -->
+                    <!-- Top-Left: Mixed Thal + IDA (Mentzer < 13, RDW > 15) -->
+                    <rect x="${padL}" y="${padT}" width="${cutX - padL}" height="${cutY - padT}" fill="#fef3c7" opacity="0.55" />
+                    <!-- Top-Right: IDA Zone (Mentzer >= 13, RDW > 15) -->
+                    <rect x="${cutX}" y="${padT}" width="${padL + plotW - cutX}" height="${cutY - padT}" fill="#fde68a" opacity="0.55" />
+                    <!-- Bottom-Left: Thalassemia Trait Zone (Mentzer < 13, RDW <= 15) -->
+                    <rect x="${padL}" y="${cutY}" width="${cutX - padL}" height="${padT + plotH - cutY}" fill="#ffe4e6" opacity="0.7" />
+                    <!-- Bottom-Right: Normal / Non-Microcytic (Mentzer >= 13, RDW <= 15) -->
+                    <rect x="${cutX}" y="${cutY}" width="${padL + plotW - cutX}" height="${padT + plotH - cutY}" fill="#d1fae5" opacity="0.55" />
+
+                    <!-- Quadrant Titles -->
+                    <text x="${padL + 10}" y="${padT + 18}" font-size="10.5" font-weight="700" fill="#92400e">${sq.qMixed}</text>
+                    <text x="${cutX + 10}" y="${padT + 18}" font-size="10.5" font-weight="700" fill="#92400e">${sq.qIDA}</text>
+                    <text x="${padL + 10}" y="${padT + plotH - 10}" font-size="10.5" font-weight="700" fill="#be123c">${sq.qThal}</text>
+                    <text x="${cutX + 10}" y="${padT + plotH - 10}" font-size="10.5" font-weight="700" fill="#065f46">${sq.qNormal}</text>
+
+                    <!-- Cutoff Dashed Lines -->
+                    <line x1="${cutX}" y1="${padT}" x2="${cutX}" y2="${padT + plotH}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 4" />
+                    <line x1="${padL}" y1="${cutY}" x2="${padL + plotW}" y2="${cutY}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 4" />
+
+                    <!-- Outer Border -->
+                    <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="none" stroke="#cbd5e1" stroke-width="1.5" rx="4" />
+
+                    <!-- X-Axis Ticks & Label -->
+                    <text x="${padL}" y="${padT + plotH + 16}" font-size="10" fill="#64748b" text-anchor="middle">6</text>
+                    <text x="${cutX}" y="${padT + plotH + 16}" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">13.0</text>
+                    <text x="${padL + plotW}" y="${padT + plotH + 16}" font-size="10" fill="#64748b" text-anchor="middle">22</text>
+                    <text x="${padL + plotW / 2}" y="${padT + plotH + 32}" font-size="11" font-weight="700" fill="#334155" text-anchor="middle">Mentzer Index (MCV / RBC)</text>
+
+                    <!-- Y-Axis Ticks & Label -->
+                    <text x="${padL - 8}" y="${padT + plotH}" font-size="10" fill="#64748b" text-anchor="end" alignment-baseline="middle">10%</text>
+                    <text x="${padL - 8}" y="${cutY}" font-size="10" font-weight="700" fill="#334155" text-anchor="end" alignment-baseline="middle">15%</text>
+                    <text x="${padL - 8}" y="${padT + 4}" font-size="10" fill="#64748b" text-anchor="end" alignment-baseline="middle">22%</text>
+                    <text x="16" y="${padT + plotH / 2}" font-size="11" font-weight="700" fill="#334155" text-anchor="middle" transform="rotate(-90, 16, ${padT + plotH / 2})">RDW-CV (%)</text>
+
+                    <!-- Patient Point Pulse & Marker -->
+                    <circle cx="${ptX}" cy="${ptY}" r="12" fill="#e11d48" opacity="0.22" />
+                    <circle cx="${ptX}" cy="${ptY}" r="6.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
+                    <rect x="${Math.min(460, Math.max(padL + 4, ptX - 48))}" y="${ptY > padT + 36 ? ptY - 28 : ptY + 12}" width="96" height="19" rx="5" fill="#0f172a" />
+                    <text x="${Math.min(508, Math.max(padL + 52, ptX))}" y="${ptY > padT + 36 ? ptY - 15 : ptY + 25}" font-size="9.5" font-weight="700" fill="#ffffff" text-anchor="middle">
+                        ${sq.patientMarker} (${mentzer.toFixed(1)}, ${effectiveRDW.toFixed(1)}%)
+                    </text>
+                </svg>
+                ${!hasRDW ? `<p class="text-[11px] text-amber-700 text-center mt-1">${sq.rdwEstimated}</p>` : ''}
+            `;
+
+            document.getElementById('scatterSvgContainer').innerHTML = svgHTML;
+        }
+
+        function renderMorphologyBars({ hb, hbLowerLimit, rbc, mcv, mch, sex }) {
+            const t = i18n[currentLang].morph;
+            const container = document.getElementById('morphologyBars');
+            const items = [
+                {
+                    label: t.hb,
+                    val: hb,
+                    unit: "g/dL",
+                    min: 6,
+                    max: 18,
+                    refMin: hbLowerLimit,
+                    refMax: sex === 'male' ? 17.5 : 15.5,
+                    status: hb < hbLowerLimit ? t.anemia : t.normal
+                },
+                {
+                    label: t.mcv,
+                    val: mcv,
+                    unit: "fL",
+                    min: 45,
+                    max: 110,
+                    refMin: 80,
+                    refMax: 100,
+                    status: mcv < 80 ? t.microcytic : (mcv > 100 ? t.macrocytic : t.normocytic)
+                },
+                {
+                    label: t.rbc,
+                    val: rbc,
+                    unit: "×10¹²/L",
+                    min: 2.5,
+                    max: 7.5,
+                    refMin: sex === 'male' ? 4.5 : 4.0,
+                    refMax: sex === 'male' ? 5.9 : 5.2,
+                    status: rbc > (sex === 'male' ? 5.5 : 5.0) ? t.erythrocytosis : (rbc < 4.0 ? t.reduced : t.normal)
+                },
+                {
+                    label: t.mch,
+                    val: mch,
+                    unit: "pg",
+                    min: 12,
+                    max: 38,
+                    refMin: 27,
+                    refMax: 33,
+                    status: mch < 27 ? t.hypochromic : t.normochromic
+                }
+            ];
+
+            container.innerHTML = items.map(item => {
+                const pct = Math.min(100, Math.max(0, ((item.val - item.min) / (item.max - item.min)) * 100));
+                const refStartPct = Math.min(100, Math.max(0, ((item.refMin - item.min) / (item.max - item.min)) * 100));
+                const refWidthPct = Math.min(100 - refStartPct, Math.max(5, ((item.refMax - item.refMin) / (item.max - item.min)) * 100));
+                const isAbnormal = item.val < item.refMin || item.val > item.refMax;
+
+                return `
+                    <div>
+                        <div class="flex justify-between items-baseline text-xs mb-1 gap-2">
+                            <span class="font-semibold text-slate-700">${item.label}: <strong class="text-slate-900" dir="ltr">${item.val} ${item.unit}</strong></span>
+                            <span class="${isAbnormal ? 'text-rose-600 font-semibold' : 'text-emerald-600 font-medium'}">${item.status}</span>
+                        </div>
+                        <div class="relative w-full h-3 bg-slate-100 rounded-full overflow-hidden" dir="ltr">
+                            <!-- Normal Reference Range Highlight -->
+                            <div class="absolute top-0 bottom-0 bg-emerald-200/70" style="left: ${refStartPct}%; width: ${refWidthPct}%;"></div>
+                            <!-- Patient Value Marker -->
+                            <div class="absolute top-0 bottom-0 w-2.5 rounded-full ${isAbnormal ? 'bg-rose-600' : 'bg-emerald-600'} shadow" style="left: calc(${pct}% - 5px);"></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] text-slate-400 mt-0.5" dir="ltr">
+                            <span>${item.min}</span>
+                            <span>${t.refLabel}: ${item.refMin}–${item.refMax} ${item.unit}</span>
+                            <span>${item.max}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- Clipboard Copy Handler ---
+        document.getElementById('btnCopyReport').addEventListener('click', () => {
+            const t = i18n[currentLang];
+            if (!latestClinicalSummary) return;
+            const textarea = document.createElement('textarea');
+            textarea.value = latestClinicalSummary;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(t.toastCopied);
+            } catch (err) {
+                showToast(t.toastCopyFail);
+            }
+            document.body.removeChild(textarea);
+        });
+
+        // --- Download Report Handler (.txt with UTF-8 BOM for Arabic & English) ---
+        document.getElementById('btnDownloadReport').addEventListener('click', () => {
+            const t = i18n[currentLang];
+            if (!latestClinicalSummary) return;
+            const patientRaw = document.getElementById('patientName').value.trim() || 'ThalaPath_Report';
+            const safeName = patientRaw.replace(/[^a-zA-Z0-9_\-\u0600-\u06FF]/g, '_');
+            const dateStamp = new Date().toISOString().slice(0, 10);
+            const footerBlock = `\n\n----------------------------------------\n${t.footerLeft}\n${document.getElementById('uiFooterCopyright').textContent}`;
+            const blob = new Blob(['\uFEFF' + latestClinicalSummary + footerBlock], { type: 'text/plain;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${safeName}_${dateStamp}.txt`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast(t.toastDownloaded);
+        });
+
+        // --- Toast Notification Helper ---
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // --- Tab 2: Genetic Couple Risk Calculator Logic ---
+        let geneticCalcMode = 'standard'; // 'standard' | 'molecular'
+        const parent1Select = document.getElementById('parent1Status');
+        const parent2Select = document.getElementById('parent2Status');
+        const molParent1Select = document.getElementById('molParent1Select');
+        const molParent2Select = document.getElementById('molParent2Select');
+
+        const btnGenModeStandard = document.getElementById('btnGenModeStandard');
+        const btnGenModeMolecular = document.getElementById('btnGenModeMolecular');
+        const genStandardInputs = document.getElementById('genStandardInputs');
+        const genMolecularInputs = document.getElementById('genMolecularInputs');
+
+        btnGenModeStandard.addEventListener('click', () => {
+            geneticCalcMode = 'standard';
+            btnGenModeStandard.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition";
+            btnGenModeMolecular.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+            genStandardInputs.classList.remove('hidden');
+            genStandardInputs.classList.add('grid');
+            genMolecularInputs.classList.add('hidden');
+            genMolecularInputs.classList.remove('grid');
+            updateGeneticCalculator();
+        });
+
+        btnGenModeMolecular.addEventListener('click', () => {
+            geneticCalcMode = 'molecular';
+            btnGenModeMolecular.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition";
+            btnGenModeStandard.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+            genMolecularInputs.classList.remove('hidden');
+            genMolecularInputs.classList.add('grid');
+            genStandardInputs.classList.add('hidden');
+            genStandardInputs.classList.remove('grid');
+            updateGeneticCalculator();
+        });
+
+        parent1Select.addEventListener('change', updateGeneticCalculator);
+        parent2Select.addEventListener('change', updateGeneticCalculator);
+        molParent1Select.addEventListener('change', updateGeneticCalculator);
+        molParent2Select.addEventListener('change', updateGeneticCalculator);
+
+        function updateGeneticCalculator() {
+            const t = i18n[currentLang];
+            const isAr = currentLang === 'ar';
+            const gc = t.geneticCards;
+
+            let outcomes = { normal: 0, trait: 0, major: 0 };
+            let customAdvisory = "";
+            let customMajorLabel = gc.majorTitle;
+            let customMajorDesc = gc.majorDesc;
+
+            if (geneticCalcMode === 'standard') {
+                const p1 = parent1Select.value;
+                const p2 = parent2Select.value;
+
+                document.getElementById('parent1Desc').textContent = t.parentDescriptions[p1];
+                document.getElementById('parent2Desc').textContent = t.parentDescriptions[p2];
+
+                // Mendelian allele pairing: normal = [0,0], trait = [0,1], major = [1,1]
+                const alleles = {
+                    normal: [0, 0],
+                    trait: [0, 1],
+                    major: [1, 1]
+                };
+
+                const a1 = alleles[p1];
+                const a2 = alleles[p2];
+
+                for (let i = 0; i < 2; i++) {
+                    for (let j = 0; j < 2; j++) {
+                        const sum = a1[i] + a2[j];
+                        if (sum === 0) outcomes.normal += 25;
+                        else if (sum === 1) outcomes.trait += 25;
+                        else outcomes.major += 25;
+                    }
+                }
+
+                if (outcomes.major > 0) {
+                    customAdvisory = gc.highRisk(outcomes.major);
+                } else if (outcomes.trait > 0) {
+                    customAdvisory = gc.carrierRisk(outcomes.trait);
+                } else {
+                    customAdvisory = gc.lowRisk;
+                }
+            } else {
+                // Molecular Genotype Punnett Square Engine (HBB & HBA)
+                const g1 = molParent1Select.value;
+                const g2 = molParent2Select.value;
+
+                // Each genotype represented as [betaAlleles, alphaDeletedChromosomes]
+                // betaAlleles: 'N' (normal), 'B0' (beta0), 'BP' (beta+), 'S' (HbS), 'E' (HbE)
+                // alphaChrom: 0 (αα), 1 (-α), 2 (--)
+                const genoMap = {
+                    norm:     { b: ['N', 'N'],   a: [0, 0], noteEn: "Normal HBB (β/β) & HBA (αα/αα)", noteAr: "جينات بيتا وألفا طبيعية (β/β, αα/αα)" },
+                    b0_trait: { b: ['N', 'B0'],  a: [0, 0], noteEn: "1 absent β⁰ allele (zero β-globin output)", noteAr: "أليل β⁰ واحد (انعدام إنتاج بيتا-غلوبين من هذا الأليل)" },
+                    bp_trait: { b: ['N', 'BP'],  a: [0, 0], noteEn: "1 reduced β⁺ allele (partial β-globin output)", noteAr: "أليل β⁺ واحد (انخفاض جزئي في إنتاج بيتا-غلوبين)" },
+                    hbs_trait:{ b: ['N', 'S'],   a: [0, 0], noteEn: "1 HbS structural variant allele (βˢ)", noteAr: "أليل هيموغلوبين منجلي واحد (βˢ)" },
+                    hbe_trait:{ b: ['N', 'E'],   a: [0, 0], noteEn: "1 HbE structural/thalassemic allele (βᴱ)", noteAr: "أليل هيموغلوبين E واحد (βᴱ)" },
+                    a_cis:    { b: ['N', 'N'],   a: [2, 0], noteEn: "Both α-genes deleted on same chromosome (--/αα)", noteAr: "حذف جيني ألفا على نفس الكروموسوم (--/αα)" },
+                    a_trans:  { b: ['N', 'N'],   a: [1, 1], noteEn: "One α-gene deleted on each chromosome (-α/-α)", noteAr: "حذف جين ألفا واحد على كل كروموسوم (-α/-α)" },
+                    a_silent: { b: ['N', 'N'],   a: [1, 0], noteEn: "Single α-gene deletion (-α/αα)", noteAr: "حذف جين ألفا واحد فقط (-α/αα)" }
+                };
+
+                const p1Obj = genoMap[g1];
+                const p2Obj = genoMap[g2];
+                document.getElementById('molParent1Note').textContent = isAr ? p1Obj.noteAr : p1Obj.noteEn;
+                document.getElementById('molParent2Note').textContent = isAr ? p2Obj.noteAr : p2Obj.noteEn;
+
+                let severeLabels = new Set();
+
+                // Cross 2x2 gametes (4 combinations, 25% each)
+                for (let i = 0; i < 2; i++) {
+                    for (let j = 0; j < 2; j++) {
+                        const bPair = [p1Obj.b[i], p2Obj.b[j]].sort().join('+');
+                        const aDelTotal = p1Obj.a[i] + p2Obj.a[j];
+
+                        const bAbnormalCount = (p1Obj.b[i] !== 'N' ? 1 : 0) + (p2Obj.b[j] !== 'N' ? 1 : 0);
+
+                        if (bAbnormalCount === 2 || aDelTotal >= 3) {
+                            outcomes.major += 25;
+                            if (bPair === 'B0+B0') severeLabels.add(isAr ? "بيتا-ثلاسيميا كبرى (β⁰/β⁰)" : "β-Thalassemia Major (β⁰/β⁰)");
+                            else if (bPair === 'B0+BP' || bPair === 'BP+BP') severeLabels.add(isAr ? "بيتا-ثلاسيميا كبرى/وسطى (β⁰/β⁺)" : "β-Thalassemia Major/Intermedia (β⁰/β⁺)");
+                            else if (bPair === 'B0+S' || bPair === 'BP+S') severeLabels.add(isAr ? "مرض المنجلية-ثلاسيميا المركب (Sickle-β Thal)" : "Compound Sickle-β Thalassemia (HbS/β-Thal)");
+                            else if (bPair === 'B0+E' || bPair === 'BP+E') severeLabels.add(isAr ? "مرض HbE/β-Thalassemia المركب" : "Compound HbE/β-Thalassemia");
+                            else if (bPair === 'S+S') severeLabels.add(isAr ? "فقر الدم المنجلي (HbSS)" : "Sickle Cell Disease (HbSS)");
+                            else if (bPair === 'E+S') severeLabels.add(isAr ? "مرض HbSE المركب" : "Compound HbSE Disease");
+                            else if (bPair === 'E+E') severeLabels.add(isAr ? "هيموغلوبين EE متماثل اللواقح" : "Homozygous HbEE");
+                            if (aDelTotal === 4) severeLabels.add(isAr ? "متلازمة موه الجنين (Hb Bart's Hydrops Fetalis --/--)" : "Hb Bart's Hydrops Fetalis (--/--)");
+                            else if (aDelTotal === 3) severeLabels.add(isAr ? "مرض هيموغلوبين H (--/-α)" : "Hemoglobin H Disease (--/-α)");
+                        } else if (bAbnormalCount === 1 || aDelTotal >= 1) {
+                            outcomes.trait += 25;
+                        } else {
+                            outcomes.normal += 25;
+                        }
+                    }
+                }
+
+                const labelArr = Array.from(severeLabels);
+                if (labelArr.length > 0) {
+                    customMajorLabel = labelArr.join(' / ');
+                    customMajorDesc = isAr
+                        ? `يرث الجنين أليلين ممرضين أو 3–4 حذوفات في جينات ألفا (${customMajorLabel}).`
+                        : `Offspring inherits biallelic HBB variants or 3–4 α-globin deletions (${customMajorLabel}).`;
+                }
+
+                if (outcomes.major > 0) {
+                    customAdvisory = isAr
+                        ? `<strong>تحذير وراثي جزيئي (${outcomes.major}% في كل حمل):</strong> يرتبط هذا التزاوج الجيني بخطر ${outcomes.major}% لإنجاب طفل مصاب بـ <strong>${customMajorLabel}</strong>. يُنصح بشدة بمراجعة عيادة الوراثة الطبية لمناقشة الفحص الوراثي قبل الانغراس (PGT-M) أو التشخيص الجنيني المبكر.`
+                        : `<strong>Molecular Reproductive Alert (${outcomes.major}% per pregnancy):</strong> This parental genotype pairing carries a ${outcomes.major}% risk of <strong>${customMajorLabel}</strong>. Referral to a clinical geneticist is strongly advised to discuss Preimplantation Genetic Testing (PGT-M) or prenatal molecular diagnosis.`;
+                } else if (outcomes.trait > 0) {
+                    customAdvisory = isAr
+                        ? `<strong>نقل السمة الوراثية فقط (${outcomes.trait}% في كل حمل):</strong> لا يوجد خطر لحدوث ثلاسيميا كبرى أو مرض HbH أو موه الجنين في هذا التزاوج الجيني، ولكن ${outcomes.trait}% من الأبناء سيرثون صفة حامل سليم.`
+                        : `<strong>Carrier Transmission Only (${outcomes.trait}% per pregnancy):</strong> Zero risk of Thalassemia Major, HbH disease, or Hb Bart's hydrops fetalis from this molecular pairing, though ${outcomes.trait}% of offspring will be asymptomatic carriers.`;
+                } else {
+                    customAdvisory = gc.lowRisk;
+                }
+            }
+
+            // Update Stacked Bar
+            const bar = document.getElementById('geneticStackedBar');
+            bar.innerHTML = `
+                ${outcomes.normal > 0 ? `<div style="width: ${outcomes.normal}%" class="bg-emerald-500 h-full transition-all duration-300"></div>` : ''}
+                ${outcomes.trait > 0 ? `<div style="width: ${outcomes.trait}%" class="bg-amber-400 h-full transition-all duration-300"></div>` : ''}
+                ${outcomes.major > 0 ? `<div style="width: ${outcomes.major}%" class="bg-rose-600 h-full transition-all duration-300"></div>` : ''}
+            `;
+
+            // Update Cards
+            const cardsContainer = document.getElementById('geneticOutcomeCards');
+            cardsContainer.innerHTML = `
+                <div class="p-5 rounded-2xl border border-emerald-200 bg-emerald-50/50">
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1">${gc.normalTitle}</div>
+                    <div class="text-3xl font-extrabold text-emerald-600 mb-2" dir="ltr">${outcomes.normal}%</div>
+                    <p class="text-xs text-slate-600">${gc.normalDesc}</p>
+                </div>
+                <div class="p-5 rounded-2xl border border-amber-200 bg-amber-50/50">
+                    <div class="text-xs font-bold uppercase tracking-wider text-amber-700 mb-1">${gc.traitTitle}</div>
+                    <div class="text-3xl font-extrabold text-amber-600 mb-2" dir="ltr">${outcomes.trait}%</div>
+                    <p class="text-xs text-slate-600">${gc.traitDesc}</p>
+                </div>
+                <div class="p-5 rounded-2xl border border-rose-200 bg-rose-50/50">
+                    <div class="text-xs font-bold uppercase tracking-wider text-rose-700 mb-1">${customMajorLabel}</div>
+                    <div class="text-3xl font-extrabold text-rose-600 mb-2" dir="ltr">${outcomes.major}%</div>
+                    <p class="text-xs text-slate-600">${customMajorDesc}</p>
+                </div>
+            `;
+
+            // Update Counseling Message
+            const counselingBox = document.getElementById('geneticCounselingBox');
+            if (outcomes.major > 0) {
+                counselingBox.className = "mt-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-900 leading-relaxed";
+                counselingBox.innerHTML = customAdvisory;
+            } else if (outcomes.trait > 0) {
+                counselingBox.className = "mt-6 p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900 leading-relaxed";
+                counselingBox.innerHTML = customAdvisory;
+            } else {
+                counselingBox.className = "mt-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900 leading-relaxed";
+                counselingBox.innerHTML = customAdvisory;
+            }
+        }
+
+        // Initialize Genetic Calculator on Load
+        updateGeneticCalculator();
+    </script>
+</body>
+</html>
