@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ThalaPath | Bilingual Hematological & Molecular Thalassemia Screening Decision Support</title>
+    <title>ThalaPredict | Laboratory-Based Probability Estimates for Thalassaemia Trait & Iron Deficiency</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -58,8 +58,8 @@
     <div id="printHeader" class="hidden print-only border-b-2 border-slate-800 pb-4 mb-6 px-6 pt-4">
         <div class="flex justify-between items-center">
             <div>
-                <h1 class="text-2xl font-bold text-slate-900">ThalaPath — Hematology & Premarital Screening Report</h1>
-                <p id="printSubHeader" class="text-xs text-slate-600 mt-1">Bilingual Hematological & Molecular Thalassemia Screening Decision Support</p>
+                <h1 class="text-2xl font-bold text-slate-900">ThalaPredict — Hematology & Premarital Screening Report</h1>
+                <p id="printSubHeader" class="text-xs text-slate-600 mt-1">Laboratory-based probability estimates for thalassaemia trait and iron deficiency</p>
             </div>
             <div class="text-end text-xs text-slate-600">
                 <div id="printDate"></div>
@@ -78,8 +78,8 @@
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Thala<span class="text-rose-600">Path</span></h1>
-                    <p id="uiSubtitle" class="text-xs text-slate-500 hidden sm:block">Bilingual Hematological & Molecular Thalassemia Screening Decision Support</p>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Thala<span class="text-rose-600">Predict</span></h1>
+                    <p id="uiSubtitle" class="text-xs text-slate-500 hidden sm:block">Laboratory-based probability estimates for thalassaemia trait and iron deficiency</p>
                 </div>
             </div>
             
@@ -114,7 +114,7 @@
             <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5 sm:mt-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
             </svg>
-            <p id="uiDisclaimer"><strong>Clinical Decision Support Notice:</strong> This tool uses validated hematological discrimination formulas (Mentzer, Shine & Lal, England & Fraser, Srivastava) to differentiate Thalassemia Trait from Iron Deficiency Anemia (IDA). Definitive diagnosis requires <strong>Hemoglobin Electrophoresis / HPLC</strong> and molecular DNA testing.</p>
+            <p id="uiDisclaimer"><strong>Clinical Methodological Notice:</strong> Per Malaysian MOH guidelines, CBC indices (Mentzer, RDW-CV) are reported as descriptive findings only and do not independently confirm or exclude thalassaemia trait. Iron status and haemoglobinopathy status are evaluated separately; definitive diagnosis requires <strong>HPLC / Capillary Electrophoresis</strong>, iron/CRP studies, and DNA genotyping.</p>
         </div>
     </div>
 
@@ -202,43 +202,98 @@
                         <div class="sm:col-span-2">
                             <div class="flex justify-between items-center mb-1">
                                 <label id="lblRDW" for="inputRDW" class="text-xs font-semibold text-slate-700">RDW-CV (Red Cell Distribution Width)</label>
-                                <span class="text-[11px] text-slate-400" dir="ltr">% (11.5–14.5%)</span>
+                                <span class="text-[11px] text-slate-400" dir="ltr">% (Ref: 11.5–14.0%)</span>
                             </div>
-                            <input type="number" step="0.1" min="5" max="40" id="inputRDW" placeholder="13.8" dir="ltr" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 transition">
+                            <input type="number" step="0.1" min="5" max="40" id="inputRDW" placeholder="13.6" dir="ltr" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 transition">
                         </div>
                     </div>
 
-                    <!-- Optional Confirmatory HPLC / Iron Profile -->
+                    <!-- First Importance: Iron Availability, Inflammation & Confirmatory HPLC -->
                     <div class="pt-2 border-t border-slate-100">
-                        <button type="button" id="toggleConfirmatory" class="flex items-center justify-between w-full text-start text-xs font-semibold text-slate-600 hover:text-slate-900 py-1">
-                            <span id="uiToggleConfirmatoryText">+ Add Confirmatory HPLC / Iron Studies (Optional)</span>
+                        <button type="button" id="toggleConfirmatory" class="flex items-center justify-between w-full text-start text-xs font-semibold text-slate-700 hover:text-slate-900 py-1">
+                            <span id="uiToggleConfirmatoryText">+ Iron Status (TSAT, Ferritin, CRP) & HPLC Studies</span>
                             <svg id="chevronConfirmatory" class="w-4 h-4 transform transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                             </svg>
                         </button>
                         
-                        <div id="confirmatoryFields" class="hidden grid-cols-1 sm:grid-cols-3 gap-3 mt-3 pt-2">
+                        <div id="confirmatoryFields" class="hidden grid-cols-1 sm:grid-cols-3 gap-3 mt-3 pt-2 bg-slate-50/70 p-3 rounded-xl border border-slate-200/80">
+                            <!-- First Importance: Ferritin, TSAT, CRP -->
                             <div>
-                                <label for="inputHbA2" class="block text-[11px] font-semibold text-slate-600 mb-1">HbA₂ (%) <span class="text-slate-400 font-normal" dir="ltr">&gt;3.5%</span></label>
-                                <input type="number" step="0.1" min="0" max="20" id="inputHbA2" placeholder="5.2" dir="ltr" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                                <label id="lblFerritin" for="inputFerritin" class="block text-[11px] font-semibold text-slate-700 mb-1">Ferritin <span class="text-slate-400 font-normal" dir="ltr">ng/mL</span></label>
+                                <input type="number" step="1" min="0" max="5000" id="inputFerritin" placeholder="65" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
                             </div>
                             <div>
-                                <label for="inputHbF" class="block text-[11px] font-semibold text-slate-600 mb-1">HbF (%) <span class="text-slate-400 font-normal" dir="ltr">&lt;1.0%</span></label>
-                                <input type="number" step="0.1" min="0" max="100" id="inputHbF" placeholder="1.8" dir="ltr" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                                <label id="lblTSAT" for="inputTSAT" class="block text-[11px] font-semibold text-slate-700 mb-1">TSAT (%) <span class="text-slate-400 font-normal" dir="ltr">&lt;20% low</span></label>
+                                <input type="number" step="0.1" min="0" max="100" id="inputTSAT" placeholder="28" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
                             </div>
                             <div>
-                                <label id="lblFerritin" for="inputFerritin" class="block text-[11px] font-semibold text-slate-600 mb-1">Ferritin <span class="text-slate-400 font-normal">ng/mL</span></label>
-                                <input type="number" step="1" min="0" max="2000" id="inputFerritin" placeholder="65" dir="ltr" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                                <label id="lblCRP" for="inputCRP" class="block text-[11px] font-semibold text-slate-700 mb-1">CRP <span class="text-slate-400 font-normal" dir="ltr">mg/L (&gt;5)</span></label>
+                                <input type="number" step="0.1" min="0" max="500" id="inputCRP" placeholder="2.0" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
                             </div>
-                            <!-- Hemoglobin Variant Peak Selector -->
-                            <div class="sm:col-span-3 pt-1">
-                                <label id="lblHbVariant" for="inputHbVariant" class="block text-[11px] font-semibold text-slate-600 mb-1">Abnormal HPLC Variant Peak (Optional)</label>
-                                <select id="inputHbVariant" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
-                                    <option id="optVarNone" value="none">None / Normal HbA Peak</option>
-                                    <option id="optVarHbS" value="hbs">HbS Peak Detected (Sickle Cell Trait / Sickle-β Thal)</option>
-                                    <option id="optVarHbE" value="hbe">HbE Peak Detected (Common in Southeast Asia)</option>
-                                    <option id="optVarHbC" value="hbc">HbC / HbD / HbO-Arab Peak Detected</option>
+
+                            <!-- Optional Serum Iron & TIBC to Auto-Calculate TSAT -->
+                            <div class="sm:col-span-3 grid grid-cols-2 gap-3 pt-1 border-t border-slate-200/60">
+                                <div>
+                                    <label id="lblSerumIron" for="inputSerumIron" class="block text-[10px] font-medium text-slate-500 mb-1">Serum Iron (optional, same units as TIBC)</label>
+                                    <input type="number" step="0.1" min="0" max="1000" id="inputSerumIron" placeholder="e.g., 14.5" dir="ltr" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500">
+                                </div>
+                                <div>
+                                    <label id="lblTIBC" for="inputTIBC" class="block text-[10px] font-medium text-slate-500 mb-1">TIBC (auto-calculates TSAT = 100×Fe÷TIBC)</label>
+                                    <input type="number" step="0.1" min="1" max="1500" id="inputTIBC" placeholder="e.g., 58.0" dir="ltr" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-rose-500">
+                                </div>
+                            </div>
+
+                            <!-- HPLC Parameters -->
+                            <div class="pt-1 border-t border-slate-200/60">
+                                <label for="inputHbA2" class="block text-[11px] font-semibold text-slate-700 mb-1">HbA₂ (%) <span class="text-slate-400 font-normal" dir="ltr">≥3.5%</span></label>
+                                <input type="number" step="0.1" min="0" max="20" id="inputHbA2" placeholder="5.2" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                            </div>
+                            <div class="pt-1 border-t border-slate-200/60">
+                                <label for="inputHbF" class="block text-[11px] font-semibold text-slate-700 mb-1">HbF (%) <span class="text-slate-400 font-normal" dir="ltr">&lt;1.0%</span></label>
+                                <input type="number" step="0.1" min="0" max="100" id="inputHbF" placeholder="1.8" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+                            </div>
+                            <div class="pt-1 border-t border-slate-200/60">
+                                <label id="lblHbVariant" for="inputHbVariant" class="block text-[11px] font-semibold text-slate-700 mb-1">HPLC Variant</label>
+                                <select id="inputHbVariant" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+                                    <option id="optVarNone" value="none">None / Normal HbA</option>
+                                    <option id="optVarHbS" value="hbs">HbS Peak</option>
+                                    <option id="optVarHbE" value="hbe">HbE Peak</option>
+                                    <option id="optVarHbC" value="hbc">HbC / HbD / HbO</option>
                                 </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Second Importance: Modern Analyzer Research/Extended Parameters (Optional) -->
+                    <div class="pt-2 border-t border-slate-100">
+                        <button type="button" id="toggleAnalyzerParams" class="flex items-center justify-between w-full text-start text-xs font-semibold text-teal-700 hover:text-teal-900 py-1">
+                            <span id="uiToggleAnalyzerText">+ Modern Analyser Parameters (MicroR, HYPO-He, RET-He, sTfR)</span>
+                            <svg id="chevronAnalyzerParams" class="w-4 h-4 transform transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+
+                        <div id="analyzerParamsFields" class="hidden grid-cols-1 sm:grid-cols-2 gap-3 mt-3 pt-2 bg-teal-50/50 p-3 rounded-xl border border-teal-100">
+                            <div>
+                                <label id="lblMicroR" for="inputMicroR" class="block text-[11px] font-semibold text-slate-700 mb-1">MicroR (%)</label>
+                                <input type="number" step="0.1" min="0" max="100" id="inputMicroR" placeholder="e.g., 32.5" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <div>
+                                <label id="lblHypoHe" for="inputHypoHe" class="block text-[11px] font-semibold text-slate-700 mb-1">HYPO-He (%)</label>
+                                <input type="number" step="0.1" min="0" max="100" id="inputHypoHe" placeholder="e.g., 8.4" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <div>
+                                <label id="lblRetHe" for="inputRetHe" class="block text-[11px] font-semibold text-slate-700 mb-1">RET-He / CHr <span class="text-slate-400 font-normal" dir="ltr">pg</span></label>
+                                <input type="number" step="0.1" min="5" max="50" id="inputRetHe" placeholder="e.g., 23.5" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <div>
+                                <label id="lblSTfR" for="inputSTfR" class="block text-[11px] font-semibold text-slate-700 mb-1">sTfR <span class="text-slate-400 font-normal" dir="ltr">mg/L (selected)</span></label>
+                                <input type="number" step="0.1" min="0" max="50" id="inputSTfR" placeholder="e.g., 4.8" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label id="lblAnalyzerModel" for="inputAnalyzerModel" class="block text-[11px] font-semibold text-slate-700 mb-1">Haematology Analyser Model (for local cutoff validation)</label>
+                                <input type="text" id="inputAnalyzerModel" placeholder="e.g., Sysmex XN-1000 /XN-3000" dir="ltr" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500">
                             </div>
                         </div>
                     </div>
@@ -335,103 +390,148 @@
                 <!-- Active Results Panel -->
                 <div id="resultsPanel" class="hidden space-y-6 lg:col-span-12">
                     
-                    <!-- Primary Risk & Interpretation Card -->
-                    <div id="riskBannerCard" class="rounded-2xl border p-5 sm:p-6 shadow-sm transition-all">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-                            <div>
-                                <span id="riskBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2">
-                                    Assessment Status
-                                </span>
-                                <h2 id="riskTitle" class="text-xl sm:text-2xl font-bold text-slate-900">
-                                    Screening Result
-                                </h2>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-2 self-start sm:self-center no-print">
-                                <button id="btnCopyReport" type="button" class="inline-flex items-center gap-1.5 bg-white/90 hover:bg-white text-slate-700 border border-slate-300/80 px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
-                                    </svg>
-                                    <span id="copyBtnText">Copy Clinical Summary</span>
-                                </button>
-                                <button id="btnDownloadReport" type="button" class="inline-flex items-center gap-1.5 bg-white/90 hover:bg-white text-slate-700 border border-slate-300/80 px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                                    </svg>
-                                    <span id="downloadBtnText">Download Report</span>
-                                </button>
-                                <button id="btnPrintReport" type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
-                                    </svg>
-                                    <span id="printBtnText">Print / Save PDF</span>
-                                </button>
-                            </div>
+                    <!-- Report Action Toolbar -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <span id="uiReportHeaderTag" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Dual-Axis Laboratory Assessment</span>
+                            <h2 id="reportPatientTitle" class="text-base font-bold text-slate-900">Patient Screening Profile</h2>
                         </div>
-
-                        <p id="riskSummary" class="text-sm text-slate-700 leading-relaxed mb-4">
-                            Detailed clinical interpretation appears here.
-                        </p>
-
-                        <!-- Special Clinical Pitfall Alert (Iron Masking / Hb Variant) -->
-                        <div id="clinicalPitfallAlert" class="hidden mb-4 p-3.5 rounded-xl bg-amber-100/80 border border-amber-300 text-xs text-amber-950 flex items-start gap-2.5">
-                            <svg class="w-5 h-5 text-amber-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            <div id="clinicalPitfallText" class="leading-relaxed"></div>
-                        </div>
-
-                        <!-- Recommended Next Steps -->
-                        <div class="bg-white/80 rounded-xl p-4 border border-slate-200/70">
-                            <h4 id="uiRecTitle" class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Recommended Clinical Pathway</h4>
-                            <ul id="recommendationsList" class="space-y-1.5 text-sm text-slate-800">
-                                <!-- Populated via JS -->
-                            </ul>
-                        </div>
-
-                        <!-- Molecular DNA Diagnostic Card (Shown when DNA data is entered) -->
-                        <div id="molecularResultCard" class="hidden mt-4 bg-indigo-950 text-white rounded-xl p-4 border border-indigo-800 shadow-sm">
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <span id="uiMolBadge" class="text-[11px] font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
-                                    <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
-                                    </svg>
-                                    <span>Molecular DNA Genotyping Summary</span>
-                                </span>
-                                <span id="molVariantTag" class="text-[11px] font-mono bg-indigo-900 text-indigo-200 px-2 py-0.5 rounded" dir="ltr"></span>
-                            </div>
-                            <p id="molecularResultText" class="text-xs sm:text-sm text-indigo-100 leading-relaxed"></p>
+                        <div class="flex flex-wrap items-center gap-2 no-print">
+                            <button id="btnCopyReport" type="button" class="inline-flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300/80 px-3 py-2 rounded-xl text-xs font-semibold transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                                </svg>
+                                <span id="copyBtnText">Copy Clinical Summary</span>
+                            </button>
+                            <button id="btnDownloadReport" type="button" class="inline-flex items-center gap-1.5 bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300/80 px-3 py-2 rounded-xl text-xs font-semibold transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                </svg>
+                                <span id="downloadBtnText">Download Report</span>
+                            </button>
+                            <button id="btnPrintReport" type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                                </svg>
+                                <span id="printBtnText">Print / Save PDF</span>
+                            </button>
                         </div>
                     </div>
 
-                    <!-- 2D Diagnostic Quadrant Scatter Plot (Mentzer vs RDW) -->
+                    <!-- Coexistence Banner (Shown when BOTH Iron Deficiency and Thalassaemia Trait/Variant coexist) -->
+                    <div id="coexistenceBanner" class="hidden rounded-2xl border-2 border-purple-300 bg-purple-50 p-4 sm:p-5 shadow-sm">
+                        <div class="flex items-start gap-3">
+                            <div class="bg-purple-600 text-white p-2 rounded-xl shrink-0 mt-0.5">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <span id="coexistenceBadge" class="inline-block text-[11px] font-bold uppercase tracking-wider text-purple-800 bg-purple-200/80 px-2.5 py-0.5 rounded-full mb-1">Coexisting Conditions Flagged</span>
+                                <h3 id="coexistenceTitle" class="text-base font-bold text-purple-950">Concurrent Iron Deficiency & Thalassaemia / Haemoglobinopathy</h3>
+                                <p id="coexistenceText" class="text-xs sm:text-sm text-purple-900 mt-1 leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SEPARATE OUTPUTS: 1. IRON STATUS & 2. HAEMOGLOBINOPATHY STATUS -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- Card A: Independent Iron & Inflammation Status -->
+                        <div id="ironStatusCard" class="rounded-2xl border p-5 shadow-sm flex flex-col justify-between transition-all">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span id="uiIronAxisLabel" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">1. Iron & Inflammation Status</span>
+                                    <span id="ironBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold">Status</span>
+                                </div>
+                                <h3 id="ironTitle" class="text-lg font-bold text-slate-900 mb-2">Iron Assessment</h3>
+                                <p id="ironSummary" class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-3"></p>
+                            </div>
+                            <div class="bg-white/80 rounded-xl p-3.5 border border-slate-200/70">
+                                <h4 id="uiIronRecTitle" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Iron Management & Testing</h4>
+                                <ul id="ironRecList" class="space-y-1 text-xs text-slate-800"></ul>
+                            </div>
+                        </div>
+
+                        <!-- Card B: Independent Haemoglobinopathy / Thalassaemia Status -->
+                        <div id="thalStatusCard" class="rounded-2xl border p-5 shadow-sm flex flex-col justify-between transition-all">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span id="uiThalAxisLabel" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">2. Haemoglobinopathy Status</span>
+                                    <span id="thalBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold">Status</span>
+                                </div>
+                                <h3 id="thalTitle" class="text-lg font-bold text-slate-900 mb-2">Thalassaemia Assessment</h3>
+                                <p id="thalSummary" class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-3"></p>
+                            </div>
+                            <div class="bg-white/80 rounded-xl p-3.5 border border-slate-200/70">
+                                <h4 id="uiThalRecTitle" class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Haemoglobinopathy Pathway</h4>
+                                <ul id="thalRecList" class="space-y-1 text-xs text-slate-800"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Special Clinical Pitfall Alert (Iron Masking / Hb Variant) -->
+                    <div id="clinicalPitfallAlert" class="hidden p-3.5 rounded-xl bg-amber-100/80 border border-amber-300 text-xs text-amber-950 flex items-start gap-2.5">
+                        <svg class="w-5 h-5 text-amber-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <div id="clinicalPitfallText" class="leading-relaxed"></div>
+                    </div>
+
+                    <!-- Molecular DNA Diagnostic Card (Shown when DNA data is entered) -->
+                    <div id="molecularResultCard" class="hidden bg-indigo-950 text-white rounded-xl p-4 border border-indigo-800 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span id="uiMolBadge" class="text-[11px] font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+                                </svg>
+                                <span>Molecular DNA Genotyping Summary</span>
+                            </span>
+                            <span id="molVariantTag" class="text-[11px] font-mono bg-indigo-900 text-indigo-200 px-2 py-0.5 rounded" dir="ltr"></span>
+                        </div>
+                        <p id="molecularResultText" class="text-xs sm:text-sm text-indigo-100 leading-relaxed"></p>
+                    </div>
+
+                    <!-- Extended Modern Analyser Parameters Card (Shown when MicroR / HYPO-He / RET-He / sTfR entered) -->
+                    <div id="analyzerResultsCard" class="hidden bg-white rounded-2xl shadow-sm border border-teal-200 p-5 sm:p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h3 id="uiAnalyzerCardTitle" class="text-base font-bold text-slate-900">Extended Haematology Analyser Parameters</h3>
+                                <p id="uiAnalyzerCardSub" class="text-xs text-slate-500">Microcytosis-to-hypochromia ratio (Wee et al., 2020), reticulocyte haemoglobinisation (Sudmann et al., 2012) & sTfR</p>
+                            </div>
+                            <span id="analyzerModelBadge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 self-start" dir="ltr"></span>
+                        </div>
+                        <div id="analyzerMetricsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                    </div>
+
+                    <!-- Descriptive CBC Distribution Plot (Mentzer vs RDW) -->
                     <div id="scatterPlotCard" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                             <div>
-                                <h3 id="uiScatterTitle" class="text-base font-bold text-slate-900">2D Diagnostic Quadrant Map (Mentzer Index vs. RDW-CV)</h3>
-                                <p id="uiScatterSub" class="text-xs text-slate-500">Visualizing red cell microcytosis ratio against anisocytosis (RDW)</p>
+                                <h3 id="uiScatterTitle" class="text-base font-bold text-slate-900">Descriptive CBC Size Distribution (Mentzer Index vs. RDW-CV)</h3>
+                                <p id="uiScatterSub" class="text-xs text-slate-500">Descriptive visualization only — both axes reflect red-cell size (MCV) and do not represent two independent diagnostic proofs</p>
                             </div>
                             <span id="scatterBadge" class="text-xs font-semibold px-3 py-1 rounded-lg bg-slate-100 text-slate-700 self-start">
-                                Quadrant: --
+                                Descriptive Profile
                             </span>
                         </div>
                         <div id="scatterSvgContainer" class="w-full overflow-hidden rounded-xl border border-slate-100 bg-slate-50/40 p-2">
-                            <!-- Responsive SVG Scatter Chart injected dynamically -->
+                            <!-- Responsive SVG Descriptive Plot injected dynamically -->
                         </div>
                     </div>
 
-                    <!-- Discrimination Indices Grid -->
+                    <!-- Descriptive CBC Indices Grid -->
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                             <div>
-                                <h3 id="uiIndicesTitle" class="text-base font-bold text-slate-900">Hematological Discrimination Indices</h3>
-                                <p id="uiIndicesSub" class="text-xs text-slate-500">Validated mathematical formulas separating Thalassemia Trait from Iron Deficiency</p>
+                                <h3 id="uiIndicesTitle" class="text-base font-bold text-slate-900">Descriptive CBC Indices (Reference Only)</h3>
+                                <p id="uiIndicesSub" class="text-xs text-slate-500">Correlated MCV-derived ratios shown descriptively; not used as standalone diagnostic confirmation (Malaysian MOH)</p>
                             </div>
                             <div id="indexConsensusBadge" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 self-start">
-                                Consensus: --
+                                Descriptive CBC Ratios
                             </div>
                         </div>
 
-                        <div id="indicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div id="indicesGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <!-- Cards injected dynamically -->
                         </div>
                     </div>
@@ -557,10 +657,10 @@
     <footer class="bg-white border-t border-slate-200 mt-auto no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
             <div class="space-y-0.5 text-center sm:text-start">
-                <p id="uiFooterLeft">ThalaPath • Bilingual Hematological & Molecular Thalassemia Screening Decision Support</p>
+                <p id="uiFooterLeft">ThalaPredict • Laboratory-based probability estimates for thalassaemia trait and iron deficiency</p>
                 <p id="uiFooterCopyright" class="font-medium text-slate-600">© Baig AA, 2026, Faculty of Appled Medical Sciences, University of Tabuk</p>
             </div>
-            <p id="uiFooterRight">Formulas: Mentzer (1973), Shine & Lal (1977), England & Fraser (1973), Srivastava (1973), Green & King (1989)</p>
+            <p id="uiFooterRight">Evidence-aligned: Malaysian MOH Thalassaemia Guidelines • Wee et al. (2020) • Sudmann et al. (2012)</p>
         </div>
     </footer>
 
@@ -579,13 +679,13 @@
         const i18n = {
             en: {
                 langBtn: "العربية",
-                subtitle: "Bilingual Hematological & Molecular Thalassemia Screening Decision Support",
+                subtitle: "Laboratory-based probability estimates for thalassaemia trait and iron deficiency",
                 sampleTrait: "Sample: β-Trait",
                 sampleAlpha: "Sample: α-Trait",
                 sampleIDA: "Sample: Iron Def.",
                 reset: "Reset",
-                disclaimer: "<strong>Clinical Decision Support Notice:</strong> This tool uses validated hematological discrimination formulas (Mentzer, Shine & Lal, England & Fraser, Srivastava) to differentiate Thalassemia Trait from Iron Deficiency Anemia (IDA). Definitive diagnosis requires <strong>Hemoglobin Electrophoresis / HPLC</strong> and molecular DNA testing.",
-                tab1: "1. CBC & Indices",
+                disclaimer: "<strong>Clinical Methodological Notice:</strong> Per Malaysian MOH guidelines, CBC indices (Mentzer, RDW-CV) are reported as descriptive findings only and do not independently confirm or exclude thalassaemia trait. Iron status and haemoglobinopathy status are evaluated separately; definitive diagnosis requires <strong>HPLC / Capillary Electrophoresis</strong>, iron/CRP studies, and DNA genotyping.",
+                tab1: "1. CBC & Laboratory Assessment",
                 tab2: "2. Couple Risk Simulator",
                 formTitle: "Patient & CBC Parameters",
                 unitsBadge: "Standard SI Units",
@@ -599,7 +699,8 @@
                 lblMCV: "MCV *",
                 lblMCH: "MCH *",
                 lblRDW: "RDW-CV (Red Cell Distribution Width)",
-                toggleConfirmatory: "+ Add Confirmatory HPLC / Iron Studies (Optional)",
+                toggleConfirmatory: "+ Iron Status (TSAT, Ferritin, CRP) & HPLC Studies",
+                toggleAnalyzer: "+ Modern Analyser Parameters (MicroR, HYPO-He, RET-He, sTfR)",
                 toggleGenetic: "+ Add Molecular / DNA Genotyping Data (HBB / HBA)",
                 lblHBBGenotype: "β-Globin Gene (HBB) Genotype",
                 lblHBAGenotype: "α-Globin Cluster (HBA1/HBA2) Deletion Status",
@@ -638,15 +739,24 @@
                     a_silent: "Silent α⁺-Thalassemia Carrier (-α/αα)"
                 },
                 lblFerritin: "Ferritin",
-                lblHbVariant: "Abnormal HPLC Variant Peak (Optional)",
-                optVarNone: "None / Normal HbA Peak",
-                optVarHbS: "HbS Peak Detected (Sickle Cell Trait / Sickle-β Thal)",
-                optVarHbE: "HbE Peak Detected (Common in Southeast Asia)",
-                optVarHbC: "HbC / HbD / HbO-Arab Peak Detected",
+                lblTSAT: "TSAT (%)",
+                lblCRP: "CRP",
+                lblSerumIron: "Serum Iron (optional, same units as TIBC)",
+                lblTIBC: "TIBC (auto-calculates TSAT = 100×Fe÷TIBC)",
+                lblHbVariant: "HPLC Variant",
+                optVarNone: "None / Normal HbA",
+                optVarHbS: "HbS Peak",
+                optVarHbE: "HbE Peak",
+                optVarHbC: "HbC / HbD / HbO",
+                lblMicroR: "MicroR (%)",
+                lblHypoHe: "HYPO-He (%)",
+                lblRetHe: "RET-He / CHr",
+                lblSTfR: "sTfR",
+                lblAnalyzerModel: "Haematology Analyser Model (for local cutoff validation)",
                 lblFamilyHistory: "Positive family history of Thalassemia / Hemoglobinopathy or endemic ancestry (Middle Eastern, Mediterranean, South/Southeast Asian, African).",
-                submitBtn: "Run Screening Analysis",
-                emptyTitle: "Awaiting CBC Parameters",
-                emptyDesc: "Enter Hemoglobin, RBC count, MCV, and MCH to calculate discrimination indices and screen for microcytic anemia etiologies.",
+                submitBtn: "Run Dual-Axis Assessment",
+                emptyTitle: "Awaiting Laboratory Parameters",
+                emptyDesc: "Enter CBC parameters alongside available Iron/CRP studies, HPLC, analyser indices, or DNA genotypes for separate assessment of iron status and thalassaemia probability.",
                 emptyBtnTrait: "Try β-Thalassemia Trait Case",
                 emptyBtnAlpha: "Try α-Thalassemia Trait Case",
                 emptyBtnIDA: "Try Iron Deficiency Case",
@@ -654,11 +764,19 @@
                 copyBtn: "Copy Clinical Summary",
                 downloadBtn: "Download Report",
                 printBtn: "Print / Save PDF",
-                recTitle: "Recommended Clinical Pathway",
-                scatterTitle: "2D Diagnostic Quadrant Map (Mentzer Index vs. RDW-CV)",
-                scatterSub: "Visualizing red cell microcytosis ratio against anisocytosis (RDW)",
-                indicesTitle: "Hematological Discrimination Indices",
-                indicesSub: "Validated mathematical formulas separating Thalassemia Trait from Iron Deficiency",
+                reportHeaderTag: "Dual-Axis Laboratory Assessment",
+                ironAxisLabel: "1. Iron & Inflammation Status",
+                thalAxisLabel: "2. Haemoglobinopathy Status",
+                ironRecTitle: "Iron Management & Testing",
+                thalRecTitle: "Haemoglobinopathy Pathway",
+                coexistenceBadge: "Coexisting Conditions Flagged",
+                coexistenceTitle: "Concurrent Iron Deficiency & Thalassaemia / Haemoglobinopathy",
+                analyzerCardTitle: "Extended Haematology Analyser Parameters",
+                analyzerCardSub: "Microcytosis-to-hypochromia ratio (Wee et al., 2020), reticulocyte haemoglobinisation (Sudmann et al., 2012) & sTfR",
+                scatterTitle: "Descriptive CBC Size Distribution (Mentzer Index vs. RDW-CV)",
+                scatterSub: "Descriptive visualization only — both axes reflect red-cell size (MCV) and do not represent two independent diagnostic proofs",
+                indicesTitle: "Descriptive CBC Indices (Reference Only)",
+                indicesSub: "Correlated MCV-derived ratios shown descriptively; not used as standalone diagnostic confirmation (Malaysian MOH)",
                 morphTitle: "Red Cell Morphology & Parameter Profile",
                 genTitle: "Autosomal Recessive Inheritance & Couple Risk Calculator",
                 genDesc: "Thalassemia is inherited in an autosomal recessive manner. Select the carrier or clinical status of both biological parents to calculate the probability of offspring outcomes for each pregnancy.",
@@ -668,8 +786,8 @@
                 optParentTrait: "Thalassemia Minor (Asymptomatic Carrier)",
                 optParentMajor: "Thalassemia Major / Intermedia (Affected)",
                 offspringTitle: "Offspring Inheritance Probability (Per Pregnancy)",
-                footerLeft: "ThalaPath • Bilingual Hematological & Molecular Thalassemia Screening Decision Support",
-                footerRight: "Formulas: Mentzer (1973), Shine & Lal (1977), England & Fraser (1973), Srivastava (1973), Green & King (1989)",
+                footerLeft: "ThalaPredict • Laboratory-based probability estimates for thalassaemia trait and iron deficiency",
+                footerRight: "Evidence-aligned: Malaysian MOH Thalassaemia Guidelines • Wee et al. (2020) • Sudmann et al. (2012)",
                 toastSample: "Sample patient data loaded",
                 toastCleared: "Form cleared",
                 toastInvalid: "Please enter valid Hb, RBC, MCV, and MCH values.",
@@ -681,17 +799,18 @@
                 sampleNameAlpha: "Sample: Suspected α-Thalassemia Trait",
                 sampleNameIDA: "Sample: Iron Deficiency Anemia",
                 sampleNameNormal: "Sample: Normal Hematological Profile",
-                cutoffLabel: "Cutoff",
-                thalPatternTag: "Thal Pattern",
-                nonThalTag: "Non-Thal / IDA",
-                consensusText: (pos, tot) => `${pos} / ${tot} Indices Suggest Thalassemia`,
-                scatterQuadrants: {
-                    qThal: "Thalassemia Trait Zone",
-                    qIDA: "Iron Deficiency Zone",
-                    qMixed: "Combined Trait + IDA",
-                    qNormal: "Normal / Non-Microcytic",
-                    rdwEstimated: "RDW estimated at 14.0% (enter RDW-CV for exact placement)",
-                    patientMarker: "Patient"
+                cutoffLabel: "Ref Threshold",
+                thalPatternTag: "Low Ratio (<13)",
+                nonThalTag: "Ratio ≥13",
+                consensusText: () => `Descriptive CBC Ratios Only`,
+                scatterDesc: {
+                    belowBoth: "Mentzer <13 & RDW-CV ≤14.0% (Descriptive)",
+                    aboveMentzerHighRDW: "Mentzer ≥13 & RDW-CV >14.0% (Descriptive)",
+                    belowMentzerHighRDW: "Mentzer <13 & RDW-CV >14.0% (Descriptive)",
+                    aboveMentzerLowRDW: "Mentzer ≥13 & RDW-CV ≤14.0% (Descriptive)",
+                    rdwEstimated: "RDW-CV not entered; plotted at 13.5% reference baseline",
+                    patientMarker: "Patient",
+                    footnote: "Note: Both axes depend on MCV. Crossing both thresholds reflects correlated red-cell size metrics, not two independent diagnostic findings."
                 },
                 parentDescriptions: {
                     normal: "Two functional globin alleles (β/β). Does not pass on thalassemia mutations.",
@@ -710,11 +829,9 @@
                     lowRisk: `<strong>Negligible Risk:</strong> Neither partner carries a detected thalassemia mutation. Offspring are expected to inherit normal globin genes.`
                 },
                 indices: {
-                    mentzer: { name: "Mentzer Index", pos: "Indicates microcytosis with preserved/elevated RBC count (Thalassemia pattern).", neg: "Indicates proportionally reduced RBC count (Iron deficiency pattern)." },
-                    shineLal: { name: "Shine & Lal Index", pos: "High sensitivity marker for α or β thalassemia microcytosis.", neg: "Above threshold; less typical of isolated thalassemia minor." },
-                    ef: { name: "England & Fraser", pos: "Negative value strongly discriminates thalassemia trait from IDA.", neg: "Positive value aligns more with iron deficiency or normal state." },
-                    srivastava: { name: "Srivastava Index", pos: "Low MCH relative to RBC count supports thalassemia carrier state.", neg: "Ratio above 3.8 is atypical for uncomplicated thalassemia trait." },
-                    gk: { name: "Green & King Index", pos: "Homogeneous microcytosis (low RDW) typical of thalassemia trait.", neg: "Elevated anisocytosis (high RDW) often seen in iron deficiency." }
+                    mentzer: { name: "Mentzer Index (Descriptive)", pos: "MCV/RBC < 13 reflects microcytosis with relatively preserved RBC count. Per Malaysian MOH guidelines, do not use alone to distinguish IDA from β-thalassaemia trait.", neg: "MCV/RBC ≥ 13 reflects proportionally lower RBC count relative to MCV. Interpret alongside Ferritin, TSAT, and CRP." },
+                    shineLal: { name: "Shine & Lal Index (Descriptive)", pos: "Reflects marked microcytosis/hypochromia; correlates directly with MCV and MCH.", neg: "Above 1530 reference value; correlates directly with MCV and MCH." },
+                    srivastava: { name: "Srivastava Index (Descriptive)", pos: "Low MCH relative to RBC count; shares red-cell size dependence with Mentzer.", neg: "MCH/RBC ≥ 3.8; evaluate iron availability (TSAT/Ferritin) and HPLC directly." }
                 },
                 morph: {
                     hb: "Hemoglobin (Hb)",
@@ -727,7 +844,7 @@
                     microcytic: "Microcytic (<80 fL)",
                     macrocytic: "Macrocytic",
                     normocytic: "Normocytic",
-                    erythrocytosis: "Relative Erythrocytosis (Classic for Thal Trait)",
+                    erythrocytosis: "Relative Erythrocytosis",
                     reduced: "Reduced",
                     hypochromic: "Hypochromic (<27 pg)",
                     normochromic: "Normochromic"
@@ -735,13 +852,13 @@
             },
             ar: {
                 langBtn: "English",
-                subtitle: "منظومة دعم القرار ثنائية اللغة للفحص الدموي والجزيئي للثلاسيميا",
+                subtitle: "تقديرات احتمالية مخبرية لسمة الثلاسيميا وعوز الحديد",
                 sampleTrait: "نموذج: سمة β-ثلاسيميا",
                 sampleAlpha: "نموذج: سمة α-ثلاسيميا",
                 sampleIDA: "نموذج: نقص الحديد",
                 reset: "مسح",
-                disclaimer: "<strong>تنويه طبي سريري:</strong> تستخدم هذه الأداة معادلات التمييز الدموية المعتمدة (مينتزر، شاين ولال، إنجلترا وفريزر، سريفاستافا) للتمييز بين سمة الثلاسيميا وفقر الدم بعوز الحديد. يتطلب التشخيص القطعي إجراء <strong>الرحلان الكهربائي للهيموغلوبين (HPLC)</strong> والفحص الجيني.",
-                tab1: "١. تحليل الدم والمؤشرات",
+                disclaimer: "<strong>تنويه منهجي سريري:</strong> وفقاً لإرشادات وزارة الصحة الماليزية، تُعرض مؤشرات صورة الدم (مينتزر و RDW-CV) كبيانات وصفية فقط ولا تكفي وحدها لتأكيد أو استبعاد سمة الثلاسيميا. يتم تقييم حالة الحديد وحالة اعتلال الهيموغلوبين بشكل منفصل؛ ويتطلب التشخيص القطعي إجراء <strong>الرحلان الكهربائي (HPLC)</strong> ودراسات الحديد/CRP والفحص الجيني.",
+                tab1: "١. التقييم المخبري المزدوج",
                 tab2: "٢. محاكي فحص ما قبل الزواج",
                 formTitle: "بيانات المريض وصورة الدم الكاملة (CBC)",
                 unitsBadge: "الوحدات القياسية المعتمدة",
@@ -755,7 +872,8 @@
                 lblMCV: "متوسط حجم الكرية (MCV) *",
                 lblMCH: "متوسط هيموغلوبين الكرية (MCH) *",
                 lblRDW: "تفاوت حجم الكريات الحمراء (RDW-CV)",
-                toggleConfirmatory: "+ إضافة فحوصات الرحلان الكهربائي (HPLC) ومخزون الحديد (اختياري)",
+                toggleConfirmatory: "+ فحوصات الحديد (TSAT, Ferritin, CRP) والرحلان الكهربائي (HPLC)",
+                toggleAnalyzer: "+ مؤشرات أجهزة التحليل الحديثة (MicroR, HYPO-He, RET-He, sTfR)",
                 toggleGenetic: "+ إضافة البيانات الجينية وتحليل الحمض النووي (HBB / HBA)",
                 lblHBBGenotype: "النمط الجيني لجين بيتا-غلوبين (HBB)",
                 lblHBAGenotype: "حالة حذف جينات ألفا-غلوبين (HBA1/HBA2)",
@@ -794,27 +912,44 @@
                     a_silent: "حامل صامت لسمة α⁺-ثلاسيميا (-α/αα)"
                 },
                 lblFerritin: "الفيريتين (Ferritin)",
-                lblHbVariant: "اكتشاف متغير هيموغلوبين غير طبيعي في HPLC (اختياري)",
-                optVarNone: "لا يوجد / قمة HbA طبيعية",
-                optVarHbS: "ظهور قمة HbS (حامل المنجلية / ثلاسيميا-منجلية)",
-                optVarHbE: "ظهور قمة HbE (شائع في جنوب شرق آسيا)",
-                optVarHbC: "ظهور قمة HbC / HbD / HbO-Arab",
+                lblTSAT: "تشبع الترانسفيرين (TSAT %)",
+                lblCRP: "البروتين التفاعلي C (CRP)",
+                lblSerumIron: "حديد المصل (اختياري، بنفس وحدة TIBC)",
+                lblTIBC: "السعة الرابطة الكلية للحديد (TIBC - يحسب TSAT تلقائياً)",
+                lblHbVariant: "متغير HPLC",
+                optVarNone: "لا يوجد / HbA طبيعي",
+                optVarHbS: "قمة HbS",
+                optVarHbE: "قمة HbE",
+                optVarHbC: "قمة HbC / HbD / HbO",
+                lblMicroR: "نسبة الكريات الصغيرة MicroR (%)",
+                lblHypoHe: "نسبة نقص الصباغ HYPO-He (%)",
+                lblRetHe: "هيموغلوبين الشبكيات RET-He / CHr",
+                lblSTfR: "مستقبل الترانسفيرين الذائب sTfR",
+                lblAnalyzerModel: "طراز جهاز تحليل الدم (للتحقق من القيم المرجعية المحلية)",
                 lblFamilyHistory: "وجود تاريخ عائلي للإصابة بالثلاسيميا أو اعتلالات الهيموغلوبين، أو الانتماء لمناطق الانتشار (الشرق الأوسط، حوض المتوسط، جنوب شرق آسيا، أفريقيا).",
-                submitBtn: "بدء تحليل الفحص",
-                emptyTitle: "بانتظار إدخال قيم تحليل الدم (CBC)",
-                emptyDesc: "أدخل قيم الهيموغلوبين وتعداد كريات الدم الحمراء و MCV و MCH لحساب مؤشرات التمييز وتقييم أسباب فقر الدم صغير الكريات.",
-                emptyBtnTrait: "تجربة حالة حاملي سمة بيتا-ثلاسيميا",
+                submitBtn: "إجراء التقييم المخبري المزدوج",
+                emptyTitle: "بانتظار إدخال المعطيات المخبرية",
+                emptyDesc: "أدخل قيم تحليل الدم (CBC) مع فحوصات الحديد و CRP أو HPLC أو مؤشرات الجهاز أو الفحص الجيني لتقييم حالة الحديد واحتمالية الثلاسيميا بشكل مستقل.",
+                emptyBtnTrait: "تجربة حالة حامل سمة بيتا-ثلاسيميا",
                 emptyBtnAlpha: "تجربة حالة سمة ألفا-ثلاسيميا",
                 emptyBtnIDA: "تجربة حالة فقر الدم بعوز الحديد",
                 emptyBtnNormal: "تجربة حالة تحليل دم طبيعي",
                 copyBtn: "نسخ التقرير السريري",
                 downloadBtn: "تحميل التقرير",
                 printBtn: "طباعة / حفظ PDF",
-                recTitle: "المسار السريري والتوصيات المقترحة",
-                scatterTitle: "الخريطة التشخيصية ثنائية الأبعاد (مؤشر مينتزر مقابل RDW)",
-                scatterSub: "تمثيل بصري لنسبة صغر حجم الكريات مقابل تفاوت أحجامها (RDW)",
-                indicesTitle: "مؤشرات التمييز الدموية (Discrimination Indices)",
-                indicesSub: "معادلات رياضية معتمدة للتمييز بين سمة الثلاسيميا وفقر الدم بعوز الحديد",
+                reportHeaderTag: "التقييم المخبري ثنائي المحور",
+                ironAxisLabel: "١. حالة مخزون الحديد والالتهاب",
+                thalAxisLabel: "٢. حالة اعتلال الهيموغلوبين / الثلاسيميا",
+                ironRecTitle: "توصيات تقييم وعلاج الحديد",
+                thalRecTitle: "مسار استقصاء اعتلال الهيموغلوبين",
+                coexistenceBadge: "تنبيه تزامن حالتين معاً",
+                coexistenceTitle: "تزامن عوز الحديد مع سمة الثلاسيميا / اعتلال الهيموغلوبين",
+                analyzerCardTitle: "مؤشرات أجهزة تحليل الدم المتقدمة",
+                analyzerCardSub: "نسبة MicroR/HYPO-He (Wee et al., 2020)، وهيموغلوبين الشبكيات RET-He (Sudmann et al., 2012) و sTfR",
+                scatterTitle: "التوزيع الوصفي لحجم الكريات (مؤشر مينتزر مقابل RDW-CV)",
+                scatterSub: "تمثيل وصفي فقط — يعكس كلا المحورين حجم الكريات الحمراء (MCV) ولا يمثلان دليلين تشخيصيين مستقلين",
+                indicesTitle: "مؤشرات صورة الدم الوصفية (للمرجع فقط)",
+                indicesSub: "نسب مشتقة من MCV مترابطة إحصائياً تُعرض بشكل وصفي ولا تُستخدم للتشخيص المستقل (وزارة الصحة الماليزية)",
                 morphTitle: "مخطط مؤشرات كريات الدم الحمراء",
                 genTitle: "حاسبة الوراثة المتنحية ومخاطر الإنجاب للزوجين",
                 genDesc: "تُورَّث الثلاسيميا بصفة جسدية متنحية. حدد الحالة الوراثية أو السريرية لكلا الزوجين لحساب احتمالات إصابة الأبناء في كل حمل.",
@@ -824,8 +959,8 @@
                 optParentTrait: "حامل للسمة (ثلاسيميا صغرى - بدون أعراض)",
                 optParentMajor: "مصاب (ثلاسيميا كبرى أو وسطى)",
                 offspringTitle: "احتمالات الوراثة للأبناء (في كل حمل)",
-                footerLeft: "ThalaPath • منظومة دعم القرار ثنائية اللغة للفحص الدموي والجزيئي للثلاسيميا",
-                footerRight: "المعادلات: Mentzer (1973), Shine & Lal (1977), England & Fraser (1973), Srivastava (1973), Green & King (1989)",
+                footerLeft: "ThalaPredict • تقديرات احتمالية مخبرية لسمة الثلاسيميا وعوز الحديد",
+                footerRight: "وفق إرشادات وزارة الصحة الماليزية للثلاسيميا • Wee et al. (2020) • Sudmann et al. (2012)",
                 toastSample: "تم تحميل بيانات الحالة النموذجية",
                 toastCleared: "تم مسح البيانات",
                 toastInvalid: "يرجى إدخال قيم صحيحة لكل من Hb و RBC و MCV و MCH.",
@@ -837,17 +972,18 @@
                 sampleNameAlpha: "نموذج: اشتباه سمة ألفا-ثلاسيميا",
                 sampleNameIDA: "نموذج: فقر الدم بعوز الحديد",
                 sampleNameNormal: "نموذج: صورة دم طبيعية",
-                cutoffLabel: "الحد الفاصل",
-                thalPatternTag: "نمط ثلاسيميا",
-                nonThalTag: "غير ثلاسيميا / عوز حديد",
-                consensusText: (pos, tot) => `${pos} من ${tot} مؤشرات ترجح سمة الثلاسيميا`,
-                scatterQuadrants: {
-                    qThal: "نطاق سمة الثلاسيميا",
-                    qIDA: "نطاق عوز الحديد",
-                    qMixed: "سمة ثلاسيميا + عوز حديد",
-                    qNormal: "طبيعي / غير صغير الكريات",
-                    rdwEstimated: "تم تقدير RDW عند 14.0% (أدخل قيمة RDW-CV لتحديد الموقع بدقة)",
-                    patientMarker: "المريض"
+                cutoffLabel: "الحد المرجعي",
+                thalPatternTag: "نسبة منخفضة (<13)",
+                nonThalTag: "نسبة ≥13",
+                consensusText: () => `مؤشرات وصفية لصورة الدم فقط`,
+                scatterDesc: {
+                    belowBoth: "مينتزر <13 و RDW-CV ≤14.0% (وصفي)",
+                    aboveMentzerHighRDW: "مينتزر ≥13 و RDW-CV >14.0% (وصفي)",
+                    belowMentzerHighRDW: "مينتزر <13 و RDW-CV >14.0% (وصفي)",
+                    aboveMentzerLowRDW: "مينتزر ≥13 و RDW-CV ≤14.0% (وصفي)",
+                    rdwEstimated: "لم تُدخل قيمة RDW-CV؛ تم العرض عند القيمة المرجعية 13.5%",
+                    patientMarker: "المريض",
+                    footnote: "ملاحظة: يعتمد كلا المحورين على MCV، لذا فإن تجاوز الحدين يعكس قياسات مترابطة لحجم الكريات وليس دليلين تشخيصيين مستقلين."
                 },
                 parentDescriptions: {
                     normal: "يمتلك نسختين طبيعيتين من جين الغلوبين (β/β)، ولا ينقل طفرة الثلاسيميا للأبناء.",
@@ -866,11 +1002,9 @@
                     lowRisk: `<strong>خطر ضئيل جداً:</strong> لا يحمل أي من الزوجين طفرة الثلاسيميا المكتشفة، ومن المتوقع أن يولد الأبناء بجينات طبيعية.`
                 },
                 indices: {
-                    mentzer: { name: "مؤشر مينتزر (Mentzer Index)", pos: "يشير إلى صغر حجم الكريات مع ارتفاع نسبي في تعداد الكريات الحمراء (نمط الثلاسيميا).", neg: "يشير إلى انخفاض متناسب في تعداد الكريات الحمراء (نمط نقص الحديد)." },
-                    shineLal: { name: "مؤشر شاين ولال (Shine & Lal)", pos: "مؤشر عالي الحساسية لصغر حجم الكريات الناتج عن ثلاسيميا ألفا أو بيتا.", neg: "أعلى من الحد الفاصل؛ أقل ارتباطاً بسمة الثلاسيميا المعزولة." },
-                    ef: { name: "مؤشر إنجلترا وفريزر (England & Fraser)", pos: "القيمة السالبة تميّز بقوة سمة الثلاسيميا عن فقر الدم بعوز الحديد.", neg: "القيمة الموجبة تتماشى أكثر مع عوز الحديد أو الحالة الطبيعية." },
-                    srivastava: { name: "مؤشر سريفاستافا (Srivastava)", pos: "انخفاض MCH مقارنة بتعداد الكريات يدعم وجود سمة الثلاسيميا.", neg: "النسبة أعلى من 3.8 وهي غير معتادة لسمة الثلاسيميا غير المصحوبة بمضاعفات." },
-                    gk: { name: "مؤشر غرين وكينغ (Green & King)", pos: "تجانس صغر حجم الكريات (RDW طبيعي) وهو سمة مميزة لحاملي الثلاسيميا.", neg: "ارتفاع تفاوت حجم الكريات (RDW مرتفع) وهو شائع في فقر الدم بعوز الحديد." }
+                    mentzer: { name: "مؤشر مينتزر (وصفي)", pos: "MCV/RBC < 13 يعكس صغر حجم الكريات مع ارتفاع نسبي في RBC. وفق إرشادات وزارة الصحة الماليزية، لا يُستخدم بمفرده للتمييز بين نقص الحديد وسمة بيتا-ثلاسيميا.", neg: "MCV/RBC ≥ 13 يعكس انخفاض RBC مقارنة بـ MCV. يُفسر مع الفيريتين و TSAT و CRP." },
+                    shineLal: { name: "مؤشر شاين ولال (وصفي)", pos: "يعكس صغر حجم الكريات ونقص الصباغ؛ يرتبط مباشرة بقيمتي MCV و MCH.", neg: "أعلى من الحد المرجعي 1530؛ يرتبط مباشرة بقيمتي MCV و MCH." },
+                    srivastava: { name: "مؤشر سريفاستافا (وصفي)", pos: "انخفاض MCH مقارنة بتعداد الكريات؛ يشترك في الاعتماد على حجم الكريات مع مؤشر مينتزر.", neg: "MCH/RBC ≥ 3.8؛ يُنصح بتقييم مخزون الحديد (TSAT/Ferritin) و HPLC مباشرة." }
                 },
                 morph: {
                     hb: "الهيموغلوبين (Hb)",
@@ -883,7 +1017,7 @@
                     microcytic: "صغير الكريات (<80 fL)",
                     macrocytic: "كبير الكريات",
                     normocytic: "طبيعي الحجم",
-                    erythrocytosis: "ارتفاع نسبي في الكريات (مميز لسمة الثلاسيميا)",
+                    erythrocytosis: "ارتفاع نسبي في الكريات",
                     reduced: "منخفض",
                     hypochromic: "ناقص الصباغ (<27 pg)",
                     normochromic: "طبيعي الصباغ"
@@ -902,10 +1036,15 @@
         const viewScreening = document.getElementById('viewScreening');
         const viewGenetics = document.getElementById('viewGenetics');
 
-        // Confirmatory Toggle
+        // Confirmatory & Iron Toggle
         const toggleConfirmatory = document.getElementById('toggleConfirmatory');
         const confirmatoryFields = document.getElementById('confirmatoryFields');
         const chevronConfirmatory = document.getElementById('chevronConfirmatory');
+
+        // Modern Analyser Toggle
+        const toggleAnalyzerParams = document.getElementById('toggleAnalyzerParams');
+        const analyzerParamsFields = document.getElementById('analyzerParamsFields');
+        const chevronAnalyzerParams = document.getElementById('chevronAnalyzerParams');
 
         // Genetic Data Toggle
         const toggleGeneticData = document.getElementById('toggleGeneticData');
@@ -918,6 +1057,18 @@
         document.getElementById('btnLoadSampleIDA').addEventListener('click', () => loadSample('ida'));
         document.getElementById('btnReset').addEventListener('click', resetForm);
         document.getElementById('btnToggleLang').addEventListener('click', toggleLanguage);
+
+        // Auto-calculate TSAT when Serum Iron and TIBC are entered
+        function autoCalcTSAT() {
+            const fe = parseFloat(document.getElementById('inputSerumIron').value);
+            const tibc = parseFloat(document.getElementById('inputTIBC').value);
+            if (!isNaN(fe) && !isNaN(tibc) && tibc > 0) {
+                const tsatCalc = (100 * fe) / tibc;
+                document.getElementById('inputTSAT').value = tsatCalc.toFixed(1);
+            }
+        }
+        document.getElementById('inputSerumIron').addEventListener('input', autoCalcTSAT);
+        document.getElementById('inputTIBC').addEventListener('input', autoCalcTSAT);
 
         // Store latest report string for clipboard copy
         let latestClinicalSummary = "";
@@ -962,6 +1113,7 @@
             document.getElementById('lblMCH').textContent = t.lblMCH;
             document.getElementById('lblRDW').textContent = t.lblRDW;
             document.getElementById('uiToggleConfirmatoryText').textContent = t.toggleConfirmatory;
+            document.getElementById('uiToggleAnalyzerText').textContent = t.toggleAnalyzer;
             document.getElementById('uiToggleGeneticText').textContent = t.toggleGenetic;
             document.getElementById('lblHBBGenotype').textContent = t.lblHBBGenotype;
             document.getElementById('lblHBAGenotype').textContent = t.lblHBAGenotype;
@@ -979,11 +1131,20 @@
             });
 
             document.getElementById('lblFerritin').innerHTML = `${t.lblFerritin} <span class="text-slate-400 font-normal" dir="ltr">ng/mL</span>`;
+            document.getElementById('lblTSAT').innerHTML = `${t.lblTSAT} <span class="text-slate-400 font-normal" dir="ltr">&lt;20%</span>`;
+            document.getElementById('lblCRP').innerHTML = `${t.lblCRP} <span class="text-slate-400 font-normal" dir="ltr">mg/L</span>`;
+            document.getElementById('lblSerumIron').textContent = t.lblSerumIron;
+            document.getElementById('lblTIBC').textContent = t.lblTIBC;
             document.getElementById('lblHbVariant').textContent = t.lblHbVariant;
             document.getElementById('optVarNone').textContent = t.optVarNone;
             document.getElementById('optVarHbS').textContent = t.optVarHbS;
             document.getElementById('optVarHbE').textContent = t.optVarHbE;
             document.getElementById('optVarHbC').textContent = t.optVarHbC;
+            document.getElementById('lblMicroR').textContent = t.lblMicroR;
+            document.getElementById('lblHypoHe').textContent = t.lblHypoHe;
+            document.getElementById('lblRetHe').innerHTML = `${t.lblRetHe} <span class="text-slate-400 font-normal" dir="ltr">pg</span>`;
+            document.getElementById('lblSTfR').innerHTML = `${t.lblSTfR} <span class="text-slate-400 font-normal" dir="ltr">mg/L</span>`;
+            document.getElementById('lblAnalyzerModel').textContent = t.lblAnalyzerModel;
             document.getElementById('lblFamilyHistory').textContent = t.lblFamilyHistory;
             document.getElementById('uiSubmitBtnText').textContent = t.submitBtn;
 
@@ -999,7 +1160,15 @@
             document.getElementById('copyBtnText').textContent = t.copyBtn;
             document.getElementById('downloadBtnText').textContent = t.downloadBtn;
             document.getElementById('printBtnText').textContent = t.printBtn;
-            document.getElementById('uiRecTitle').textContent = t.recTitle;
+            document.getElementById('uiReportHeaderTag').textContent = t.reportHeaderTag;
+            document.getElementById('uiIronAxisLabel').textContent = t.ironAxisLabel;
+            document.getElementById('uiThalAxisLabel').textContent = t.thalAxisLabel;
+            document.getElementById('uiIronRecTitle').textContent = t.ironRecTitle;
+            document.getElementById('uiThalRecTitle').textContent = t.thalRecTitle;
+            document.getElementById('coexistenceBadge').textContent = t.coexistenceBadge;
+            document.getElementById('coexistenceTitle').textContent = t.coexistenceTitle;
+            document.getElementById('uiAnalyzerCardTitle').textContent = t.analyzerCardTitle;
+            document.getElementById('uiAnalyzerCardSub').textContent = t.analyzerCardSub;
             document.getElementById('uiScatterTitle').textContent = t.scatterTitle;
             document.getElementById('uiScatterSub').textContent = t.scatterSub;
             document.getElementById('uiIndicesTitle').textContent = t.indicesTitle;
@@ -1083,6 +1252,20 @@
             }
         });
 
+        // --- Toggle Modern Analyser Fields ---
+        toggleAnalyzerParams.addEventListener('click', () => {
+            const isHidden = analyzerParamsFields.classList.contains('hidden');
+            if (isHidden) {
+                analyzerParamsFields.classList.remove('hidden');
+                analyzerParamsFields.classList.add('grid');
+                chevronAnalyzerParams.classList.add('rotate-180');
+            } else {
+                analyzerParamsFields.classList.add('hidden');
+                analyzerParamsFields.classList.remove('grid');
+                chevronAnalyzerParams.classList.remove('rotate-180');
+            }
+        });
+
         // --- Toggle Molecular / DNA Genotyping Fields ---
         toggleGeneticData.addEventListener('click', () => {
             const isHidden = geneticDataFields.classList.contains('hidden');
@@ -1107,11 +1290,20 @@
                 document.getElementById('inputRBC').value = "5.82";
                 document.getElementById('inputMCV').value = "63.4";
                 document.getElementById('inputMCH').value = "19.1";
-                document.getElementById('inputRDW').value = "13.9";
+                document.getElementById('inputRDW').value = "13.6";
                 document.getElementById('inputHbA2').value = "5.4";
                 document.getElementById('inputHbF').value = "1.6";
                 document.getElementById('inputFerritin').value = "78";
+                document.getElementById('inputTSAT').value = "31";
+                document.getElementById('inputCRP').value = "1.8";
+                document.getElementById('inputSerumIron').value = "";
+                document.getElementById('inputTIBC').value = "";
                 document.getElementById('inputHbVariant').value = "none";
+                document.getElementById('inputMicroR').value = "34.2";
+                document.getElementById('inputHypoHe').value = "9.8";
+                document.getElementById('inputRetHe').value = "22.4";
+                document.getElementById('inputSTfR').value = "";
+                document.getElementById('inputAnalyzerModel').value = "Sysmex XN-1000";
                 document.getElementById('inputHBBGenotype').value = "beta0_trait";
                 document.getElementById('inputHBAGenotype').value = "normal";
                 document.getElementById('inputSpecificMutation').value = "HBB:c.92+1G>A (IVS-I-1)";
@@ -1120,6 +1312,9 @@
                 confirmatoryFields.classList.remove('hidden');
                 confirmatoryFields.classList.add('grid');
                 chevronConfirmatory.classList.add('rotate-180');
+                analyzerParamsFields.classList.remove('hidden');
+                analyzerParamsFields.classList.add('grid');
+                chevronAnalyzerParams.classList.add('rotate-180');
                 geneticDataFields.classList.remove('hidden');
                 geneticDataFields.classList.add('grid');
                 chevronGeneticData.classList.add('rotate-180');
@@ -1130,11 +1325,20 @@
                 document.getElementById('inputRBC').value = "6.10";
                 document.getElementById('inputMCV').value = "67.2";
                 document.getElementById('inputMCH').value = "21.0";
-                document.getElementById('inputRDW').value = "13.5";
+                document.getElementById('inputRDW').value = "13.4";
                 document.getElementById('inputHbA2').value = "2.4";
                 document.getElementById('inputHbF').value = "0.6";
                 document.getElementById('inputFerritin').value = "95";
+                document.getElementById('inputTSAT').value = "34";
+                document.getElementById('inputCRP').value = "1.2";
+                document.getElementById('inputSerumIron').value = "";
+                document.getElementById('inputTIBC').value = "";
                 document.getElementById('inputHbVariant').value = "none";
+                document.getElementById('inputMicroR').value = "28.5";
+                document.getElementById('inputHypoHe').value = "10.2";
+                document.getElementById('inputRetHe').value = "24.1";
+                document.getElementById('inputSTfR').value = "";
+                document.getElementById('inputAnalyzerModel').value = "Sysmex XN-3000";
                 document.getElementById('inputHBBGenotype').value = "normal";
                 document.getElementById('inputHBAGenotype').value = "trait_cis";
                 document.getElementById('inputSpecificMutation').value = "--MED / αα (2-gene cis deletion)";
@@ -1143,6 +1347,9 @@
                 confirmatoryFields.classList.remove('hidden');
                 confirmatoryFields.classList.add('grid');
                 chevronConfirmatory.classList.add('rotate-180');
+                analyzerParamsFields.classList.remove('hidden');
+                analyzerParamsFields.classList.add('grid');
+                chevronAnalyzerParams.classList.add('rotate-180');
                 geneticDataFields.classList.remove('hidden');
                 geneticDataFields.classList.add('grid');
                 chevronGeneticData.classList.add('rotate-180');
@@ -1153,11 +1360,20 @@
                 document.getElementById('inputRBC').value = "4.15";
                 document.getElementById('inputMCV').value = "68.0";
                 document.getElementById('inputMCH').value = "21.5";
-                document.getElementById('inputRDW').value = "18.4";
+                document.getElementById('inputRDW').value = "17.8";
                 document.getElementById('inputHbA2').value = "2.2";
                 document.getElementById('inputHbF').value = "0.5";
                 document.getElementById('inputFerritin').value = "9";
+                document.getElementById('inputTSAT').value = "11";
+                document.getElementById('inputCRP').value = "2.1";
+                document.getElementById('inputSerumIron').value = "";
+                document.getElementById('inputTIBC').value = "";
                 document.getElementById('inputHbVariant').value = "none";
+                document.getElementById('inputMicroR').value = "21.0";
+                document.getElementById('inputHypoHe').value = "18.5";
+                document.getElementById('inputRetHe').value = "19.8";
+                document.getElementById('inputSTfR').value = "7.4";
+                document.getElementById('inputAnalyzerModel').value = "Sysmex XN-1000";
                 document.getElementById('inputHBBGenotype').value = "untested";
                 document.getElementById('inputHBAGenotype').value = "untested";
                 document.getElementById('inputSpecificMutation').value = "";
@@ -1166,6 +1382,9 @@
                 confirmatoryFields.classList.remove('hidden');
                 confirmatoryFields.classList.add('grid');
                 chevronConfirmatory.classList.add('rotate-180');
+                analyzerParamsFields.classList.remove('hidden');
+                analyzerParamsFields.classList.add('grid');
+                chevronAnalyzerParams.classList.add('rotate-180');
             } else if (type === 'normal') {
                 document.getElementById('patientName').value = t.sampleNameNormal;
                 document.getElementById('patientSex').value = "male";
@@ -1177,7 +1396,16 @@
                 document.getElementById('inputHbA2').value = "";
                 document.getElementById('inputHbF').value = "";
                 document.getElementById('inputFerritin').value = "";
+                document.getElementById('inputTSAT').value = "";
+                document.getElementById('inputCRP').value = "";
+                document.getElementById('inputSerumIron').value = "";
+                document.getElementById('inputTIBC').value = "";
                 document.getElementById('inputHbVariant').value = "none";
+                document.getElementById('inputMicroR').value = "";
+                document.getElementById('inputHypoHe').value = "";
+                document.getElementById('inputRetHe').value = "";
+                document.getElementById('inputSTfR').value = "";
+                document.getElementById('inputAnalyzerModel').value = "";
                 document.getElementById('inputHBBGenotype').value = "normal";
                 document.getElementById('inputHBAGenotype').value = "normal";
                 document.getElementById('inputSpecificMutation').value = "";
@@ -1201,7 +1429,7 @@
             runScreeningAnalysis();
         });
 
-        // --- Core Hematological Calculation & Screening Logic ---
+        // --- Core Dual-Axis Hematological & Iron Assessment Logic ---
         function runScreeningAnalysis() {
             const t = i18n[currentLang];
             const isAr = currentLang === 'ar';
@@ -1213,10 +1441,30 @@
             const mcv = parseFloat(document.getElementById('inputMCV').value);
             const mch = parseFloat(document.getElementById('inputMCH').value);
             const rdw = parseFloat(document.getElementById('inputRDW').value);
+
+            // First-Importance Iron & Inflammation Parameters
+            const ferritin = parseFloat(document.getElementById('inputFerritin').value);
+            let tsat = parseFloat(document.getElementById('inputTSAT').value);
+            const serumIron = parseFloat(document.getElementById('inputSerumIron').value);
+            const tibc = parseFloat(document.getElementById('inputTIBC').value);
+            if (isNaN(tsat) && !isNaN(serumIron) && !isNaN(tibc) && tibc > 0) {
+                tsat = (100 * serumIron) / tibc;
+            }
+            const crp = parseFloat(document.getElementById('inputCRP').value);
+
+            // HPLC Parameters
             const hba2 = parseFloat(document.getElementById('inputHbA2').value);
             const hbf = parseFloat(document.getElementById('inputHbF').value);
-            const ferritin = parseFloat(document.getElementById('inputFerritin').value);
             const hbVariant = document.getElementById('inputHbVariant').value;
+
+            // Second-Importance Modern Analyser Parameters
+            const microR = parseFloat(document.getElementById('inputMicroR').value);
+            const hypoHe = parseFloat(document.getElementById('inputHypoHe').value);
+            const retHe = parseFloat(document.getElementById('inputRetHe').value);
+            const stfr = parseFloat(document.getElementById('inputSTfR').value);
+            const analyzerModel = document.getElementById('inputAnalyzerModel').value.trim();
+
+            // Molecular Genotyping
             const hbbGeno = document.getElementById('inputHBBGenotype').value;
             const hbaGeno = document.getElementById('inputHBAGenotype').value;
             const specificMut = document.getElementById('inputSpecificMutation').value.trim();
@@ -1227,19 +1475,19 @@
                 return;
             }
 
-            // Update Print Header Metadata
+            // Update Print & Report Header Metadata
             document.getElementById('printDate').textContent = new Date().toLocaleDateString(isAr ? 'ar-SA' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' });
             document.getElementById('printPatientMeta').textContent = `${name} • ${sex === 'male' ? (isAr ? 'ذكر' : 'Male') : (isAr ? 'أنثى' : 'Female')}`;
-            
+            document.getElementById('reportPatientTitle').textContent = `${name} (${sex === 'male' ? (isAr ? 'ذكر' : 'Male') : (isAr ? 'أنثى' : 'Female')})`;
+
             const hbLowerLimit = sex === 'male' ? 13.5 : 12.0;
             const isAnemic = hb < hbLowerLimit;
             const isMicrocytic = mcv < 80.0;
             const isHypochromic = mch < 27.0;
 
-            // Compute Validated Hematological Discrimination Indices
+            // Compute Descriptive CBC Ratios (Mentzer, Shine & Lal, Srivastava — avoiding Green-King & consensus voting)
             const mentzer = mcv / rbc;
             const shineLal = (mcv * mcv * mch) / 100.0;
-            const englandFraser = mcv - rbc - (5.0 * hb) - 3.4;
             const srivastava = mch / rbc;
 
             const indicesList = [
@@ -1260,14 +1508,6 @@
                     desc: shineLal < 1530 ? t.indices.shineLal.pos : t.indices.shineLal.neg
                 },
                 {
-                    name: t.indices.ef.name,
-                    value: englandFraser.toFixed(2),
-                    formula: "MCV - RBC - (5 × Hb) - 3.4",
-                    cutoff: "< 0",
-                    favorsThal: englandFraser < 0,
-                    desc: englandFraser < 0 ? t.indices.ef.pos : t.indices.ef.neg
-                },
-                {
                     name: t.indices.srivastava.name,
                     value: srivastava.toFixed(2),
                     formula: "MCH / RBC",
@@ -1277,22 +1517,275 @@
                 }
             ];
 
-            if (!isNaN(rdw) && rdw > 0) {
-                const greenKing = (mcv * mcv * rdw) / (100.0 * hb);
-                indicesList.push({
-                    name: t.indices.gk.name,
-                    value: greenKing.toFixed(1),
-                    formula: "(MCV² × RDW) / (100 × Hb)",
-                    cutoff: "< 65",
-                    favorsThal: greenKing < 65,
-                    desc: greenKing < 65 ? t.indices.gk.pos : t.indices.gk.neg
-                });
+            // =========================================================================
+            // AXIS 1: INDEPENDENT IRON & INFLAMMATION STATUS ASSESSMENT
+            // =========================================================================
+            let ironState = "unassessed"; // 'deficient' | 'possible_masked' | 'replete' | 'unassessed'
+            let ironBadgeText = "";
+            let ironTitleText = "";
+            let ironSummaryText = "";
+            let ironRecs = [];
+
+            const hasFerritin = !isNaN(ferritin);
+            const hasTSAT = !isNaN(tsat);
+            const hasCRP = !isNaN(crp);
+            const crpRaised = hasCRP && crp > 5.0;
+            const tsatLow = hasTSAT && tsat < 20.0;
+            const ferritinLow = hasFerritin && ferritin < 30.0; // <15 definite, <30 depleted stores
+
+            if (hasFerritin && ferritin < 15) {
+                ironState = "deficient";
+                ironBadgeText = isAr ? "عوز حديد مؤكد" : "Absolute Iron Deficiency";
+                ironTitleText = isAr ? "نقص مخزون الحديد (Ferritin < 15 ng/mL)" : "Depleted Iron Stores (Ferritin < 15 ng/mL)";
+                ironSummaryText = isAr
+                    ? `الفيريتين منخفض بوضوح (${ferritin} ng/mL)${hasTSAT ? ` مع تشبع ترانسفيرين TSAT ${tsat.toFixed(1)}%` : ''}، مما يؤكد وجود عوز في الحديد يساهم في صغر حجم الكريات أو فقر الدم.`
+                    : `Serum ferritin is markedly depleted (${ferritin} ng/mL)${hasTSAT ? ` with TSAT ${tsat.toFixed(1)}%` : ''}, confirming absolute iron deficiency contributing to microcytosis/anemia.`;
+                ironRecs = isAr ? [
+                    "البدء بالعلاج التعويضي بالحديد وتقصي سبب فقدان الحديد.",
+                    "إعادة فحص HbA₂ بعد تصحيح مخزون الحديد (>50 ng/mL) لاستبعاد إخفاء سمة بيتا-ثلاسيميا."
+                ] : [
+                    "Initiate iron replacement therapy and investigate underlying cause of iron loss.",
+                    "Repeat HbA₂ quantification once ferritin exceeds 50 ng/mL, as severe iron depletion can lower HbA₂."
+                ];
+            } else if (tsatLow && crpRaised && (!hasFerritin || ferritin >= 15)) {
+                // Specific rule from review: Low TSAT with raised CRP and normal/high ferritin leaves absolute iron deficiency possible
+                ironState = "possible_masked";
+                ironBadgeText = isAr ? "نقص حديد محتمل مع التهاب" : "Possible Iron Deficiency (Raised CRP)";
+                ironTitleText = isAr ? "انخفاض TSAT مع ارتفاع CRP — عوز الحديد المطلق محتمل" : "Low TSAT (<20%) with Raised CRP — Iron Deficiency Possible";
+                ironSummaryText = isAr
+                    ? `تشبع الترانسفيرين منخفض (${tsat.toFixed(1)}%) بالتزامن مع ارتفاع CRP (${crp} mg/L)${hasFerritin ? ` وفيريتين ${ferritin} ng/mL` : ''}. الالتهاب يرفع الفيريتين ك بروتين طور حاد، لذا يبقى عوز الحديد المطلق ممكناً رغم عدم انخفاض الفيريتين.`
+                    : `TSAT is low (${tsat.toFixed(1)}%) alongside elevated CRP (${crp} mg/L)${hasFerritin ? ` and ferritin ${ferritin} ng/mL` : ''}. Because inflammation elevates acute-phase ferritin, absolute iron deficiency remains possible.`;
+                ironRecs = isAr ? [
+                    "تقييم ومعالجة مصدر الالتهاب/العدوى وإعادة فحص الحديد والفيريتين بعد هدوء CRP.",
+                    !isNaN(stfr) ? `مؤشر sTfR المسجل (${stfr} mg/L) يساعد في التمييز بين فقر دم الأمراض المزمنة وعوز الحديد المرافق.` : "يمكن النظر في قياس مستقبل الترانسفيرين الذائب (sTfR) في الحالات المتداخلة."
+                ] : [
+                    "Evaluate underlying inflammatory cause and recheck iron studies/ferritin after CRP normalizes.",
+                    !isNaN(stfr) ? `Recorded sTfR (${stfr} mg/L) assists in distinguishing anemia of inflammation from true iron deficiency.` : "Consider soluble transferrin receptor (sTfR) in selected discordant cases."
+                ];
+            } else if (tsatLow || ferritinLow) {
+                ironState = "deficient";
+                ironBadgeText = isAr ? "انخفاض توافر / مخزون الحديد" : "Reduced Iron Availability / Stores";
+                ironTitleText = isAr ? "عوز حديد أو تقييد توافر الحديد" : "Iron Deficiency / Restricted Iron Availability";
+                ironSummaryText = isAr
+                    ? `${hasTSAT ? `تشبع الترانسفيرين TSAT منخفض (${tsat.toFixed(1)}% < 20%)` : ''}${hasTSAT && hasFerritin ? ' و' : ''}${hasFerritin ? `الفيريتين ${ferritin} ng/mL` : ''}${hasCRP ? ` (CRP: ${crp} mg/L)` : ''}.`
+                    : `${hasTSAT ? `TSAT is low (${tsat.toFixed(1)}% < 20%)` : ''}${hasTSAT && hasFerritin ? ' and ' : ''}${hasFerritin ? `ferritin is ${ferritin} ng/mL` : ''}${hasCRP ? ` (CRP: ${crp} mg/L)` : ''}.`;
+                ironRecs = isAr ? [
+                    "تقييم مخزون الحديد وتصحيحه سريرياً مع المتابعة المخبرية.",
+                    "تفسير نتائج الثلاسيميا بشكل مستقل وعدم افتراض أن عوز الحديد ينفي وجود سمة الثلاسيميا."
+                ] : [
+                    "Address iron deficiency clinically and monitor hematologic response.",
+                    "Evaluate haemoglobinopathy status independently; iron deficiency does not exclude coexisting thalassaemia trait."
+                ];
+            } else if (hasFerritin || hasTSAT) {
+                ironState = "replete";
+                ironBadgeText = isAr ? "مخزون الحديد كافٍ" : "Iron Stores Replete";
+                ironTitleText = isAr ? "لا يوجد دليل مخبري على عوز الحديد" : "No Laboratory Evidence of Iron Deficiency";
+                ironSummaryText = isAr
+                    ? `${hasFerritin ? `الفيريتين طبيعي (${ferritin} ng/mL)` : ''}${hasFerritin && hasTSAT ? '، ' : ''}${hasTSAT ? `تشبع الترانسفيرين TSAT طبيعي (${tsat.toFixed(1)}%)` : ''}${hasCRP ? `، و CRP (${crp} mg/L)` : ''}.`
+                    : `${hasFerritin ? `Ferritin is adequate (${ferritin} ng/mL)` : ''}${hasFerritin && hasTSAT ? ', ' : ''}${hasTSAT ? `TSAT is adequate (${tsat.toFixed(1)}%)` : ''}${hasCRP ? `, CRP is ${crp} mg/L` : ''}.`;
+                ironRecs = isAr ? [
+                    "تجنب وصف مكملات الحديد العشوائية لعدم وجود عوز في الحديد.",
+                    "في حال وجود صغر حجم الكريات (MCV < 80 fL)، يُرجح سبب غير مرتبط بعوز الحديد مثل سمة الثلاسيميا."
+                ] : [
+                    "Avoid empiric iron supplementation as iron availability/stores are adequate.",
+                    "If microcytosis (MCV < 80 fL) is present, non-iron-deficient etiologies such as thalassaemia trait are primary considerations."
+                ];
+            } else {
+                ironState = "unassessed";
+                ironBadgeText = isAr ? "غير مفحوص بعد" : "Iron Studies Not Entered";
+                ironTitleText = isAr ? "لم يتم إدخال فحوصات الحديد (Ferritin / TSAT / CRP)" : "Iron & Inflammation Status Unassessed";
+                ironSummaryText = isAr
+                    ? "لا يمكن تقييم حالة الحديد بدقة من صورة الدم (CBC) وحدها. يُرجى إدخال Ferritin و TSAT و CRP."
+                    : "Iron status cannot be established from CBC parameters alone. Enter Ferritin, TSAT (or Serum Iron + TIBC), and CRP for accurate evaluation.";
+                ironRecs = isAr ? [
+                    "طلب فحص Ferritin و TSAT (أو حديد المصل + TIBC) مع CRP لتقييم توافر الحديد بدقة."
+                ] : [
+                    "Order Serum Ferritin, TSAT (or Serum Iron + TIBC), and CRP to assess iron availability."
+                ];
             }
 
-            const thalPositiveCount = indicesList.filter(i => i.favorsThal).length;
-            const totalIndices = indicesList.length;
+            // Style Iron Status Card
+            const ironCard = document.getElementById('ironStatusCard');
+            const ironBadge = document.getElementById('ironBadge');
+            if (ironState === 'deficient' || ironState === 'possible_masked') {
+                ironCard.className = "rounded-2xl border border-amber-300 bg-amber-50/70 p-5 shadow-sm flex flex-col justify-between transition-all";
+                ironBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-600 text-white";
+            } else if (ironState === 'replete') {
+                ironCard.className = "rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 shadow-sm flex flex-col justify-between transition-all";
+                ironBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white";
+            } else {
+                ironCard.className = "rounded-2xl border border-slate-200 bg-slate-50/80 p-5 shadow-sm flex flex-col justify-between transition-all";
+                ironBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-500 text-white";
+            }
+            ironBadge.textContent = ironBadgeText;
+            document.getElementById('ironTitle').textContent = ironTitleText;
+            document.getElementById('ironSummary').textContent = ironSummaryText;
+            document.getElementById('ironRecList').innerHTML = ironRecs.map(r => `<li class="flex items-start gap-1.5"><span class="text-amber-600 font-bold">•</span><span>${r}</span></li>`).join('');
 
-            // Clinical Pitfall Alerts (Iron Masking on HbA2 or Abnormal Hemoglobin Variants)
+            // =========================================================================
+            // AXIS 2: INDEPENDENT HAEMOGLOBINOPATHY / THALASSAEMIA STATUS ASSESSMENT
+            // =========================================================================
+            let thalState = "low"; // 'confirmed' | 'high_prob' | 'indeterminate' | 'low'
+            let thalBadgeText = "";
+            let thalTitleText = "";
+            let thalSummaryText = "";
+            let thalRecs = [];
+
+            const hasHBB = hbbGeno !== 'untested';
+            const hasHBA = hbaGeno !== 'untested';
+            const hasMolecularData = hasHBB || hasHBA || specificMut.length > 0;
+            const hasMicroHypoRatio = !isNaN(microR) && !isNaN(hypoHe) && hypoHe > 0;
+            const microHypoRatio = hasMicroHypoRatio ? (microR / hypoHe) : NaN;
+
+            if (hbbGeno === 'beta_major' || hbbGeno === 'compound_sb' || hbaGeno === 'hbh') {
+                thalState = "confirmed";
+                thalBadgeText = isAr ? "مؤكد جينياً (DNA)" : "Molecularly Confirmed";
+                thalTitleText = isAr ? "اعتلال هيموغلوبين / ثلاسيميا مؤكدة جينياً" : "Confirmed Thalassaemia / Haemoglobinopathy";
+                thalSummaryText = isAr
+                    ? `أكد التحليل الجزيئي النمط الجيني الممرض (${hasHBB && hbbGeno !== 'normal' ? t.hbbOptions[hbbGeno] : t.hbaOptions[hbaGeno]}).`
+                    : `Molecular DNA genotyping confirms ${hasHBB && hbbGeno !== 'normal' ? t.hbbOptions[hbbGeno] : t.hbaOptions[hbaGeno]}.`;
+                thalRecs = isAr ? [
+                    "المتابعة التخصصية في عيادة أمراض الدم والاستشارة الوراثية.",
+                    "فحص الشريك جينياً قبل الزواج أو الإنجاب."
+                ] : [
+                    "Specialist hematology follow-up and comprehensive genetic counseling.",
+                    "Molecular partner screening prior to marriage or pregnancy."
+                ];
+            } else if (hbbGeno === 'beta0_trait' || hbbGeno === 'betaplus_trait' || hbbGeno === 'hbs_trait' || hbbGeno === 'hbe_trait') {
+                thalState = "confirmed";
+                thalBadgeText = isAr ? "حامل مؤكد (DNA)" : "DNA Confirmed Carrier";
+                thalTitleText = isAr ? `حامل سمة: ${t.hbbOptions[hbbGeno]}` : `Confirmed Carrier: ${t.hbbOptions[hbbGeno]}`;
+                thalSummaryText = isAr
+                    ? `أكد تحليل الحمض النووي (HBB) وجود أليل حامل للسمة الوراثية.`
+                    : `HBB DNA sequencing confirms heterozygous carrier status.`;
+                thalRecs = isAr ? [
+                    "فحص الشريك (HPLC + فحص جيني) لتقييم مخاطر الإنجاب.",
+                    "توثيق حالة الحمل الوراثي في السجل الطبي."
+                ] : [
+                    "Screen partner (HPLC + HBB genotyping) to evaluate reproductive risk.",
+                    "Document carrier status in the permanent medical record."
+                ];
+            } else if (hbaGeno === 'trait_cis' || hbaGeno === 'trait_trans' || hbaGeno === 'silent') {
+                thalState = "confirmed";
+                thalBadgeText = isAr ? "حامل α-ثلاسيميا (DNA)" : "DNA Confirmed α-Carrier";
+                thalTitleText = isAr ? `حامل سمة ألفا-ثلاسيميا: ${t.hbaOptions[hbaGeno]}` : `Confirmed α-Thalassaemia: ${t.hbaOptions[hbaGeno]}`;
+                thalSummaryText = isAr
+                    ? `أكد فحص حذف جينات ألفا النمط الجيني (${t.hbaOptions[hbaGeno]}).`
+                    : `α-Globin deletion analysis confirms ${t.hbaOptions[hbaGeno]}.`;
+                thalRecs = isAr ? [
+                    hbaGeno === 'trait_cis' ? "حذف cis (--/αα) يتطلب فحص جينات ألفا للشريك لتقييم خطر متلازمة موه الجنين (Hb Bart's)." : "تقييم الحالة الوراثية للشريك.",
+                    "الاحتفاظ بتقرير النمط الجيني للاستشارة الوراثية."
+                ] : [
+                    hbaGeno === 'trait_cis' ? "Because a cis-deletion (--/αα) is present, molecular partner testing is critical to assess Hb Bart's hydrops fetalis risk." : "Offer partner screening to complete reproductive risk counseling.",
+                    "Retain genotype report for family planning."
+                ];
+            } else if (!isNaN(hba2) && hba2 >= 3.5) {
+                thalState = "confirmed";
+                thalBadgeText = isAr ? "ارتفاع HbA₂ (≥3.5%)" : "Elevated HbA₂ (≥3.5%)";
+                thalTitleText = isAr ? "احتمالية عالية جداً لسمة بيتا-ثلاسيميا" : "Consistent with β-Thalassaemia Trait";
+                thalSummaryText = isAr
+                    ? `نسبة HbA₂ مرتفعة (${hba2.toFixed(1)}% ≥ 3.5%) مع MCV ${mcv} fL، مما يدعم تشخيص حمل سمة بيتا-ثلاسيميا.`
+                    : `HbA₂ is elevated (${hba2.toFixed(1)}% ≥ 3.5%) with MCV ${mcv} fL, consistent with β-thalassaemia carrier status.`;
+                thalRecs = isAr ? [
+                    "إجراء فحص الشريك (HPLC / الرحلان الكهربائي) والاستشارة الوراثية قبل الزواج أو الحمل.",
+                    "تأكيد الطفرة الجينية في HBB عند التخطيط للإنجاب."
+                ] : [
+                    "Perform partner screening (HPLC / electrophoresis) and genetic counseling prior to pregnancy.",
+                    "Consider HBB molecular genotyping for definitive variant characterization."
+                ];
+            } else if (hbVariant !== 'none') {
+                thalState = "confirmed";
+                thalBadgeText = isAr ? "متغير هيموغلوبين (HPLC)" : "HPLC Variant Detected";
+                thalTitleText = isAr ? `اكتشاف متغير هيموغلوبين (${hbVariant.toUpperCase()})` : `Structural Haemoglobin Variant (${hbVariant.toUpperCase()})`;
+                thalSummaryText = isAr
+                    ? `أظهر فحص HPLC قمة متغير غير طبيعي (${hbVariant.toUpperCase()}) يتطلب تأكيداً جزيئياً وفحص الشريك.`
+                    : `HPLC detected an abnormal variant peak (${hbVariant.toUpperCase()}), requiring confirmatory testing and partner screening.`;
+                thalRecs = isAr ? [
+                    "تأكيد المتغير عبر الفصل الكهربائي الشعري أو التحليل الجزيئي.",
+                    "فحص الشريك لتقييم احتمالية الاعتلالات المركبة (مثل Sickle-β أو HbE/β)."
+                ] : [
+                    "Confirm variant identity via capillary electrophoresis or DNA analysis.",
+                    "Screen partner to evaluate compound heterozygosity risks (e.g., Sickle-β or HbE/β)."
+                ];
+            } else if (isMicrocytic && !isNaN(hba2) && hba2 < 3.5 && ironState === 'replete') {
+                thalState = "high_prob";
+                thalBadgeText = isAr ? "اشتباه سمة α-ثلاسيميا" : "Probable α-Thalassaemia Trait";
+                thalTitleText = isAr ? "صغر كريات مع سلامة الحديد وطبيعية HbA₂ — اشتباه α-ثلاسيميا" : "Microcytosis with Replete Iron & Normal HbA₂ — Suspect α-Thal Trait";
+                thalSummaryText = isAr
+                    ? `استمرار صغر حجم الكريات (MCV ${mcv} fL) رغم كفاية مخزون الحديد وعدم ارتفاع HbA₂ (${hba2.toFixed(1)}%) يوجه بقوة نحو سمة ألفا-ثلاسيميا.`
+                    : `Persistent microcytosis (MCV ${mcv} fL) despite replete iron stores and non-elevated HbA₂ (${hba2.toFixed(1)}%) strongly suggests α-thalassaemia trait.`;
+                thalRecs = isAr ? [
+                    "طلب الفحص الجزيئي لحذف جينات ألفا (α-Globin Gap-PCR / MLPA).",
+                    "فحص الشريك لتقييم مخاطر الإنجاب."
+                ] : [
+                    "Order α-globin gene deletion analysis (Gap-PCR / MLPA).",
+                    "Screen partner to assess reproductive risk."
+                ];
+            } else if (isMicrocytic || isHypochromic || (hasMicroHypoRatio && microHypoRatio >= 2.25)) {
+                thalState = "indeterminate";
+                thalBadgeText = isAr ? "يتطلب فحص HPLC" : "HPLC / Further Testing Needed";
+                thalTitleText = isAr ? "صغر كريات / نقص صباغ — يتطلب فحص الهيموغلوبين" : "Microcytosis / Hypochromia — Haemoglobinopathy Workup Indicated";
+                thalSummaryText = isAr
+                    ? `يوجد صغر في حجم الكريات (MCV ${mcv} fL) أو نقص صباغ (MCH ${mch} pg)${hasMicroHypoRatio ? ` ونسبة MicroR/HYPO-He تساوي ${microHypoRatio.toFixed(2)}` : ''}. لا يمكن استبعاد أو تأكيد سمة الثلاسيميا من صورة الدم وحدها.`
+                    : `Microcytosis (MCV ${mcv} fL) or hypochromia (MCH ${mch} pg) is present${hasMicroHypoRatio ? ` (MicroR/HYPO-He ratio: ${microHypoRatio.toFixed(2)})` : ''}. CBC findings alone cannot confirm or exclude thalassaemia trait.`;
+                thalRecs = isAr ? [
+                    "إجراء الرحلان الكهربائي للهيموغلوبين (HPLC / Capillary Electrophoresis) لقياس HbA₂ و HbF.",
+                    "في حال وجود نقص حديد شديد مرافق، تُعاد قراءة HbA₂ بعد تعويض الحديد."
+                ] : [
+                    "Order Hemoglobin HPLC / Capillary Electrophoresis to quantify HbA₂, HbF, and variants.",
+                    "If severe iron deficiency coexists, re-evaluate borderline HbA₂ after iron repletion."
+                ];
+            } else {
+                thalState = "low";
+                thalBadgeText = isAr ? "احتمالية منخفضة في CBC" : "Low CBC Probability";
+                thalTitleText = isAr ? "صورة دم طبيعية الحجم (لا يوجد صغر كريات)" : "Normocytic CBC Profile";
+                thalSummaryText = isAr
+                    ? `قيم MCV (${mcv} fL) و MCH (${mch} pg) طبيعية. ملاحظة: الحامل الصامت لألفا-ثلاسيميا (-α/αα) قد يمتلك صورة دم طبيعية تماماً.`
+                    : `MCV (${mcv} fL) and MCH (${mch} pg) are within reference ranges. Note: Silent α-thalassaemia carriers (-α/αα) can exhibit normal CBC indices.`;
+                thalRecs = isAr ? [
+                    famHx ? "نظراً لوجود تاريخ عائلي، يُنصح بإجراء HPLC أو فحص جينات ألفا عند الرغبة بالفحص قبل الزواج." : "لا توجد مؤشرات لصغر الكريات في تحليل CBC."
+                ] : [
+                    famHx ? "Given positive family history/ancestry, consider HPLC or α-globin PCR if premarital screening is desired." : "No microcytic changes observed on standard CBC."
+                ];
+            }
+
+            // Style Haemoglobinopathy Status Card
+            const thalCard = document.getElementById('thalStatusCard');
+            const thalBadge = document.getElementById('thalBadge');
+            if (thalState === 'confirmed' || thalState === 'high_prob') {
+                thalCard.className = "rounded-2xl border border-rose-300 bg-rose-50/70 p-5 shadow-sm flex flex-col justify-between transition-all";
+                thalBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white";
+            } else if (thalState === 'indeterminate') {
+                thalCard.className = "rounded-2xl border border-indigo-200 bg-indigo-50/60 p-5 shadow-sm flex flex-col justify-between transition-all";
+                thalBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white";
+            } else {
+                thalCard.className = "rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 shadow-sm flex flex-col justify-between transition-all";
+                thalBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white";
+            }
+            thalBadge.textContent = thalBadgeText;
+            document.getElementById('thalTitle').textContent = thalTitleText;
+            document.getElementById('thalSummary').textContent = thalSummaryText;
+            document.getElementById('thalRecList').innerHTML = thalRecs.map(r => `<li class="flex items-start gap-1.5"><span class="text-rose-600 font-bold">•</span><span>${r}</span></li>`).join('');
+
+            // =========================================================================
+            // COEXISTENCE FLAG (When BOTH Iron Deficiency & Thalassaemia coexist)
+            // =========================================================================
+            const coexistenceBanner = document.getElementById('coexistenceBanner');
+            const isIronDeficient = (ironState === 'deficient' || ironState === 'possible_masked');
+            const isThalPresent = (thalState === 'confirmed' || thalState === 'high_prob');
+
+            if (isIronDeficient && isThalPresent) {
+                coexistenceBanner.classList.remove('hidden');
+                document.getElementById('coexistenceText').textContent = isAr
+                    ? "تم رصد دلائل على وجود عوز الحديد بالتزامن مع سمة الثلاسيميا / اعتلال الهيموغلوبين. يجب علاج نقص الحديد المرافق مع تقديم الاستشارة الوراثية الخاصة بالثلاسيميا، مع العلم أن نقص الحديد قد يقلل مؤقتاً من نسبة HbA₂."
+                    : "Laboratory findings indicate coexisting iron deficiency and thalassaemia/haemoglobinopathy. Both conditions require parallel management: treat iron deficiency appropriately while providing genetic counseling for thalassaemia.";
+            } else {
+                coexistenceBanner.classList.add('hidden');
+            }
+
+            // =========================================================================
+            // CLINICAL PITFALL ALERTS (Iron Masking on HbA2 / Variants)
+            // =========================================================================
             const pitfallAlert = document.getElementById('clinicalPitfallAlert');
             const pitfallText = document.getElementById('clinicalPitfallText');
             const pitfallMessages = [];
@@ -1307,12 +1800,12 @@
             if (hbVariant === 'hbs') {
                 pitfallMessages.push(isAr
                     ? `<strong>متغير هيموغلوبين S (HbS):</strong> يتطلب تقييم احتمالية اجتماع سمة المنجلية مع بيتا-ثلاسيميا (Sickle-β Thalassemia) وفحص الشريك جينياً ومخبرياً.`
-                    : `<strong>HbS Variant Detected:</strong> Evaluate for compound heterozygosity with β-thalassemia (Sickle-β Thalassemia) and perform partner screening.`
+                    : `<strong>HbS Variant Detected:</strong> Evaluate for compound heterozygosity with β-thalassaemia (Sickle-β Thalassaemia) and perform partner screening.`
                 );
             } else if (hbVariant === 'hbe') {
                 pitfallMessages.push(isAr
                     ? `<strong>متغير هيموغلوبين E (HbE):</strong> قد يترافق HbE مع صغر حجم الكريات؛ في حال اجتماعه مع بيتا-ثلاسيميا (HbE/β-Thalassemia) قد يظهر طيف سريري يتراوح بين المعتدل والشديد.`
-                    : `<strong>HbE Variant Detected:</strong> HbE can cause mild microcytosis and may interact with β-thalassemia (HbE/β-Thalassemia) to produce variable clinical severity.`
+                    : `<strong>HbE Variant Detected:</strong> HbE can cause mild microcytosis and may interact with β-thalassaemia (HbE/β-Thalassaemia) to produce variable clinical severity.`
                 );
             } else if (hbVariant === 'hbc') {
                 pitfallMessages.push(isAr
@@ -1329,18 +1822,9 @@
                 pitfallText.innerHTML = '';
             }
 
-            // Determine Overall Risk Classification (Molecular DNA data overrides screening indices when provided)
-            let riskLevel = "low";
-            let badgeText = "";
-            let titleText = "";
-            let summaryText = "";
-            let recommendations = [];
-
-            const hasHBB = hbbGeno !== 'untested';
-            const hasHBA = hbaGeno !== 'untested';
-            const hasMolecularData = hasHBB || hasHBA || specificMut.length > 0;
-
-            // Render Molecular DNA Result Card if DNA data is provided
+            // =========================================================================
+            // MOLECULAR DNA CARD
+            // =========================================================================
             const molCard = document.getElementById('molecularResultCard');
             const molText = document.getElementById('molecularResultText');
             const molTag = document.getElementById('molVariantTag');
@@ -1350,259 +1834,111 @@
                 molTag.textContent = specificMut || `${hasHBB ? hbbGeno.toUpperCase() : ''} ${hasHBA ? hbaGeno.toUpperCase() : ''}`.trim();
                 let molNotes = [];
 
-                if (hbbGeno === 'beta0_trait' || hbbGeno === 'betaplus_trait') {
-                    molNotes.push(isAr
-                        ? `<strong>تأكيد جيني لسمة بيتا-ثلاسيميا (${hbbGeno === 'beta0_trait' ? 'β/β⁰' : 'β/β⁺'}):</strong> وجود أليل بيتا-ثلاسيميا واحد. في حال زواج حاملي β⁰ و β⁰ أو β⁺، هناك خطر 25% لإنجاب طفل مصاب ببيتا-ثلاسيميا كبرى أو وسطى.`
-                        : `<strong>Confirmed β-Thalassemia Carrier (${hbbGeno === 'beta0_trait' ? 'β/β⁰' : 'β/β⁺'}):</strong> Heterozygous HBB pathogenic variant identified. Partner HBB sequencing is mandatory before pregnancy to evaluate the 25% risk of β-Thalassemia Major/Intermedia.`
-                    );
-                } else if (hbbGeno === 'beta_major') {
-                    molNotes.push(isAr
-                        ? `<strong>تشخيص جزيئي لبيتا-ثلاسيميا الكبرى/الوسطى (β⁰/β⁰ أو β⁰/β⁺):</strong> طفرتان ممرضتان في جين HBB. جميع الأبناء سيرثون أليلاً مصاباً على الأقل.`
-                        : `<strong>Molecular β-Thalassemia Major/Intermedia (β⁰/β⁰ or β⁰/β⁺):</strong> Biallelic HBB pathogenic variants detected. All offspring will inherit at least one mutated β-globin allele.`
-                    );
-                } else if (hbbGeno === 'hbs_trait' || hbbGeno === 'hbe_trait' || hbbGeno === 'compound_sb') {
-                    molNotes.push(isAr
-                        ? `<strong>متغير هيموغلوبين بنيوي في جين HBB (${t.hbbOptions[hbbGeno]}):</strong> يجب فحص الشريك لتقييم خطر اعتلالات الهيموغلوبين المركبة (مثل Sickle-β Thalassemia أو HbE/β-Thalassemia).`
-                        : `<strong>Structural HBB Variant (${t.hbbOptions[hbbGeno]}):</strong> Partner screening is required to assess compound heterozygosity risks (e.g., Sickle-β Thalassemia or HbE/β-Thalassemia).`
-                    );
-                } else if (hbbGeno === 'normal') {
-                    molNotes.push(isAr
-                        ? `<strong>جين بيتا-غلوبين طبيعي (β/β):</strong> تم استبعاد طفرات بيتا-ثلاسيميا الشائعة في جين HBB.`
-                        : `<strong>Normal HBB Genotype (β/β):</strong> Common β-thalassemia point mutations and deletions excluded.`
-                    );
+                if (hbbGeno !== 'untested') {
+                    molNotes.push(isAr ? `<strong>جين بيتا-غلوبين (HBB):</strong> ${t.hbbOptions[hbbGeno]}` : `<strong>HBB Genotype:</strong> ${t.hbbOptions[hbbGeno]}`);
                 }
-
+                if (hbaGeno !== 'untested') {
+                    molNotes.push(isAr ? `<strong>مجموعة ألفا-غلوبين (HBA1/HBA2):</strong> ${t.hbaOptions[hbaGeno]}` : `<strong>HBA1/HBA2 Status:</strong> ${t.hbaOptions[hbaGeno]}`);
+                }
                 if (hbaGeno === 'trait_cis') {
                     molNotes.push(isAr
-                        ? `<strong>حذف جينين بوضعية cis في ألفا-غلوبين (--/αα):</strong> أهمية إنجابية عالية! إذا كان الشريك يحمل أيضاً حذف cis (--/αα)، فهناك خطر 25% لحدوث متلازمة موه الجنين (Hb Bart's Hydrops Fetalis) المميتة.`
-                        : `<strong>α⁰-Thalassemia cis-Deletion (--/αα):</strong> High reproductive significance! If the partner also carries a cis-deletion (--/αα), each pregnancy carries a 25% risk of lethal Hb Bart's Hydrops Fetalis (--/--).`
-                    );
-                } else if (hbaGeno === 'trait_trans') {
-                    molNotes.push(isAr
-                        ? `<strong>حذف جينين بوضعية trans في ألفا-غلوبين (-α/-α):</strong> سمة ألفا-ثلاسيميا متماثلة اللواقح؛ لا تسبب متلازمة Hb Bart's مع حامل مماثل (-α/-α) لكنها تسبب صغر كريات خفيف.`
-                        : `<strong>α⁺-Thalassemia trans-Deletion (-α/-α):</strong> Homozygous α⁺ deletion; causes mild microcytosis but does not carry risk of Hb Bart's hydrops unless paired with a cis-deletion (--/αα).`
-                    );
-                } else if (hbaGeno === 'silent') {
-                    molNotes.push(isAr
-                        ? `<strong>حامل صامت لألفا-ثلاسيميا (-α/αα):</strong> حذف جين واحد فقط؛ غالباً ما تكون صورة الدم و MCV طبيعية تماماً.`
-                        : `<strong>Silent α⁺-Thalassemia Carrier (-α/αα):</strong> Single α-globin gene deletion; CBC and MCV are frequently within normal limits.`
-                    );
-                } else if (hbaGeno === 'hbh') {
-                    molNotes.push(isAr
-                        ? `<strong>مرض هيموغلوبين H (--/-α):</strong> حذف 3 من أصل 4 جينات ألفا-غلوبين؛ يسبب فقر دم انحلالي مزمن يتطلب متابعة أمراض الدم.`
-                        : `<strong>Hemoglobin H Disease (--/-α):</strong> Deletion of 3 out of 4 α-globin genes; causes chronic hemolytic anemia requiring hematology follow-up.`
-                    );
-                } else if (hbaGeno === 'normal') {
-                    molNotes.push(isAr
-                        ? `<strong>مجموعة ألفا-غلوبين طبيعية (αα/αα):</strong> جميع جينات ألفا الأربعة سليمة.`
-                        : `<strong>Normal HBA1/HBA2 Cluster (αα/αα):</strong> All four α-globin genes intact.`
+                        ? `<strong>أهمية حذف cis (--/αα):</strong> يحمل خطر 25% لحدوث متلازمة موه الجنين (Hb Bart's Hydrops Fetalis) إذا كان الشريك يحمل حذف cis مماثل.`
+                        : `<strong>cis-Deletion (--/αα) Reproductive Note:</strong> Carries a 25% risk of lethal Hb Bart's Hydrops Fetalis (--/--) if paired with another cis-deletion carrier.`
                     );
                 }
-
-                // Co-inheritance clinical pearl (Alpha + Beta together)
                 if ((hbbGeno === 'beta0_trait' || hbbGeno === 'betaplus_trait' || hbbGeno === 'beta_major') &&
                     (hbaGeno === 'silent' || hbaGeno === 'trait_trans' || hbaGeno === 'trait_cis')) {
                     molNotes.push(isAr
-                        ? `<strong>ملاحظة الوراثة المشتركة (α + β):</strong> وجود حذف في جينات ألفا مع سمة بيتا-ثلاسيميا يقلل من عدم توازن سلاسل الغلوبين، وقد يؤدي إلى تحسن ظاهري في MCV أو تخفيف حدة فقر الدم.`
-                        : `<strong>α/β Co-Inheritance Effect:</strong> Co-inheriting α-globin deletions alongside β-thalassemia ameliorates globin chain imbalance and can partially normalize MCV or attenuate clinical severity.`
+                        ? `<strong>ملاحظة الوراثة المشتركة (α + β):</strong> وجود حذف في جينات ألفا مع سمة بيتا-ثلاسيميا يقلل من عدم توازن سلاسل الغلوبين وقد يخفف من صغر حجم الكريات.`
+                        : `<strong>α/β Co-Inheritance Note:</strong> Co-inheriting α-globin deletions alongside β-thalassaemia reduces globin chain imbalance and can attenuate MCV reduction.`
                     );
                 }
-
-                molText.innerHTML = molNotes.join('<br class="my-1.5">') || (isAr ? `تم تسجيل الطفرة: ${specificMut}` : `Recorded variant: ${specificMut}`);
+                molText.innerHTML = molNotes.join('<br class="my-1">') || (isAr ? `تم تسجيل الطفرة: ${specificMut}` : `Recorded variant: ${specificMut}`);
             } else {
                 molCard.classList.add('hidden');
             }
 
-            // Priority Classification using Molecular DNA if available
-            if (hbbGeno === 'beta_major' || hbbGeno === 'compound_sb' || hbaGeno === 'hbh') {
-                riskLevel = "confirmed_beta";
-                badgeText = isAr ? "تشخيص جزيئي مؤكد • اعتلال هيموغلوبين سريري" : "Molecularly Confirmed • Clinically Significant Genotype";
-                titleText = isAr ? "تأكيد جيني للإصابة باعتلال الثلاسيميا / الهيموغلوبين" : "Confirmed Thalassemia / Hemoglobinopathy Genotype";
-                summaryText = isAr
-                    ? `أظهر التحليل الجزيئي (DNA) نمطاً جينياً ممرضاً (${hasHBB && hbbGeno !== 'normal' ? t.hbbOptions[hbbGeno] : t.hbaOptions[hbaGeno]}). يُعد التحليل الجيني المعيار الذهبي النهائي للتشخيص.`
-                    : `Molecular DNA genotyping confirms a clinically significant genotype (${hasHBB && hbbGeno !== 'normal' ? t.hbbOptions[hbbGeno] : t.hbaOptions[hbaGeno]}). DNA genotyping supersedes screening indices as the definitive diagnostic standard.`;
-                recommendations = isAr ? [
-                    "المتابعة المنتظمة في عيادة أمراض الدم المتخصصة لمراقبة الهيموغلوبين ومخزون الحديد.",
-                    "تقديم الاستشارة الوراثية الشاملة للمريض ولأفراد الأسرة من الدرجة الأولى.",
-                    "فحص الشريك جينياً قبل الزواج أو الإنجاب."
-                ] : [
-                    "Maintain regular follow-up with a specialized hematology clinic to monitor hemoglobin and iron overload.",
-                    "Provide comprehensive genetic counseling for the patient and first-degree relatives.",
-                    "Perform molecular partner screening prior to family planning."
-                ];
-            } else if (hbbGeno === 'beta0_trait' || hbbGeno === 'betaplus_trait' || hbbGeno === 'hbs_trait' || hbbGeno === 'hbe_trait') {
-                riskLevel = "confirmed_beta";
-                badgeText = isAr ? "تأكيد جيني (DNA) • حامل للسمة الوراثية" : "DNA Confirmed • HBB Carrier State";
-                titleText = isAr ? `حامل مؤكد جينياً: ${t.hbbOptions[hbbGeno]}` : `Molecularly Confirmed Carrier: ${t.hbbOptions[hbbGeno]}`;
-                summaryText = isAr
-                    ? `أكد فحص الحمض النووي (HBB Genotyping) وجود أليل حامل للسمة الوراثية. يتمتع حاملو السمة بصحة جيدة ولا يحتاجون لعلاج، ولكن الفحص الجيني للشريك ضروري لتقييم مخاطر الإنجاب.`
-                    : `HBB DNA sequencing confirms heterozygous carrier status. Carriers are clinically asymptomatic and require no treatment, but partner genotyping is essential to evaluate offspring risks.`;
-                recommendations = isAr ? [
-                    "إجراء فحص الهيموغلوبين والتحليل الجيني للشريك قبل الزواج أو الحمل.",
-                    "تجنب وصف مكملات الحديد دون إثبات نقص الفيريتين مخبرياً.",
-                    "تزويد المريض ببطاقة أو تقرير يوضح النمط الجيني الدقيق."
-                ] : [
-                    "Perform partner HPLC and HBB molecular testing prior to marriage or pregnancy.",
-                    "Avoid empiric iron supplementation unless serum ferritin confirms concurrent iron deficiency.",
-                    "Provide the patient with a formal genetic carrier report documenting the exact variant."
-                ];
-            } else if (hbaGeno === 'trait_cis' || hbaGeno === 'trait_trans' || hbaGeno === 'silent') {
-                riskLevel = "suspected_alpha";
-                badgeText = isAr ? "تأكيد جيني (DNA) • حامل سمة ألفا-ثلاسيميا" : "DNA Confirmed • α-Thalassemia Carrier";
-                titleText = isAr ? `حامل مؤكد جينياً: ${t.hbaOptions[hbaGeno]}` : `Molecularly Confirmed: ${t.hbaOptions[hbaGeno]}`;
-                summaryText = isAr
-                    ? `أكد التحليل الجزيئي لحذف جينات ألفا (Gap-PCR/MLPA) النمط الجيني (${t.hbaOptions[hbaGeno]}). هذا يفسر صغر حجم الكريات مع بقاء نسبة HbA₂ طبيعية.`
-                    : `Molecular α-globin deletion analysis (Gap-PCR/MLPA) confirms ${t.hbaOptions[hbaGeno]}, explaining microcytosis in the setting of normal HbA₂.`;
-                recommendations = isAr ? [
-                    hbaGeno === 'trait_cis' ? "نظراً لوجود حذف cis (--/αα)، يجب فحص جينات ألفا للشريك لتجنب خطر متلازمة موه الجنين (Hb Bart's)." : "فحص الشريك (CBC + فحص جينات ألفا) لتقييم مخاطر الإنجاب.",
-                    "عدم إعطاء الحديد إلا في حال وجود نقص حديد مثبت بالفيريتين."
-                ] : [
-                    hbaGeno === 'trait_cis' ? "Because a cis-deletion (--/αα) is present, molecular α-globin testing of the partner is critical to assess Hb Bart's hydrops fetalis risk." : "Offer partner CBC and α-globin genotyping to complete reproductive risk assessment.",
-                    "Avoid unnecessary iron therapy unless concurrent iron deficiency is confirmed."
-                ];
-            } else if (!isNaN(hba2) && hba2 >= 3.5) {
-                riskLevel = "confirmed_beta";
-                badgeText = isAr ? "ارتفاع HbA₂ • نمط سمة بيتا-ثلاسيميا" : "Elevated HbA₂ • β-Thalassemia Trait Pattern";
-                titleText = isAr ? "متوافق مع سمة بيتا-ثلاسيميا (حامل للصفة)" : "Consistent with β-Thalassemia Minor (Carrier)";
-                summaryText = isAr
-                    ? `نسبة HbA₂ مرتفعة عند ${hba2.toFixed(1)}% (الطبيعي <3.5%) بالتزامن مع صغر حجم الكريات (MCV ${mcv} fL) وإيجابية ${thalPositiveCount} من أصل ${totalIndices} مؤشرات تمييز. هذه النتائج تؤكد حالة حمل سمة بيتا-ثلاسيميا.`
-                    : `HbA₂ is elevated at ${hba2.toFixed(1)}% (reference <3.5%) alongside microcytosis (MCV ${mcv} fL) and ${thalPositiveCount}/${totalIndices} positive discrimination indices. This profile is diagnostic of β-thalassemia carrier status.`;
-                recommendations = isAr ? [
-                    "تقديم الاستشارة الوراثية وإجراء فحص الشريك (الرحلان الكهربائي للهيموغلوبين) قبل الزواج أو الإنجاب.",
-                    "تجنب وصف مكملات الحديد العشوائية ما لم يثبت وجود نقص حديد مرافق عبر فحص الفيريتين.",
-                    "توثيق حالة حمل السمة الوراثية في السجل الطبي الدائم للمريض."
-                ] : [
-                    "Provide formal genetic counseling and offer partner screening (Hb electrophoresis / HPLC) prior to family planning.",
-                    "Avoid unnecessary empiric iron supplementation unless concurrent iron deficiency is proven via serum ferritin.",
-                    "Document carrier status in the patient's permanent medical record."
-                ];
-            } else if (isMicrocytic && !isNaN(hba2) && hba2 < 3.5 && !isNaN(ferritin) && ferritin >= 30 && thalPositiveCount >= Math.ceil(totalIndices / 2)) {
-                // Explicit Alpha-Thalassemia Trait Pathway (Microcytosis + Normal Ferritin + Normal/Low HbA2)
-                riskLevel = "suspected_alpha";
-                badgeText = isAr ? "مخزون حديد طبيعي + HbA₂ طبيعي • اشتباه α-ثلاسيميا" : "Normal Ferritin & HbA₂ • Suspected α-Thalassemia Trait";
-                titleText = isAr ? "نمط متوافق مع سمة ألفا-ثلاسيميا (α-Thalassemia Minor)" : "Probable α-Thalassemia Trait (After Excluding IDA & β-Thal)";
-                summaryText = isAr
-                    ? `يوجد صغر واضح في حجم الكريات (MCV ${mcv} fL) مع إيجابية ${thalPositiveCount}/${totalIndices} مؤشرات للثلاسيميا، بينما مخزون الفيريتين طبيعي (${ferritin} ng/mL) ونسبة HbA₂ غير مرتفعة (${hba2.toFixed(1)}%). هذا النمط الكلاسيكي يشير بقوة إلى حمل سمة ألفا-ثلاسيميا.`
-                    : `Persistent microcytosis (MCV ${mcv} fL) with ${thalPositiveCount}/${totalIndices} thalassemia-favoring indices, normal iron stores (Ferritin ${ferritin} ng/mL), and non-elevated HbA₂ (${hba2.toFixed(1)}%) strongly points toward α-Thalassemia Trait.`;
-                recommendations = isAr ? [
-                    "إجراء الفحص الجزيئي لحذف جينات ألفا-غلوبين (α-Globin Gap-PCR / MLPA) للتمييز بين حذف جين واحد (-α/αα) أو جينين (--/αα أو -α/-α).",
-                    "فحص الشريك (CBC + HPLC + فحص جينات ألفا عند اللزوم) لتقييم خطر متلازمة موه الجنين (Hb Bart's Hydrops Fetalis) أو مرض HbH.",
-                    "تجنب إعطاء الحديد لعدم وجود نقص في الفيريتين."
-                ] : [
-                    "Order α-globin molecular genotyping (Gap-PCR / MLPA) to differentiate silent carrier (-α/αα) from α-thalassemia trait (--/αα or -α/-α).",
-                    "Screen partner to evaluate reproductive risk for Hemoglobin H disease or Hb Bart's hydrops fetalis (especially if cis-deletion --/αα is present).",
-                    "Avoid unnecessary iron therapy since serum ferritin is replete."
-                ];
-            } else if (!isNaN(ferritin) && ferritin < 15 && thalPositiveCount <= 2) {
-                riskLevel = "ida_likely";
-                badgeText = isAr ? "انخفاض الفيريتين • نمط عوز الحديد" : "Low Ferritin • Iron Deficiency Pattern";
-                titleText = isAr ? "متوافق مع فقر الدم بعوز الحديد (IDA)" : "Consistent with Iron Deficiency Anemia (IDA)";
-                summaryText = isAr
-                    ? `مخزون الفيريتين منخفض (${ferritin} ng/mL) مع ترجيح ${thalPositiveCount} من أصل ${totalIndices} مؤشرات للثلاسيميا. صغر حجم الكريات (MCV ${mcv} fL) ناتج بشكل أساسي عن نقص الحديد. ملاحظة: لا يمكن استبعاد وجود سمة ثلاسيميا مرافقة إلا بعد تصحيح مخزون الحديد.`
-                    : `Serum ferritin is depleted (${ferritin} ng/mL) with ${thalPositiveCount}/${totalIndices} indices favoring thalassemia. Microcytosis (MCV ${mcv} fL) is primarily driven by iron deficiency. Note: Co-existing silent thalassemia trait cannot be excluded until iron stores are repleted.`;
-                recommendations = isAr ? [
-                    "البدء بالعلاج التعويضي بالحديد وتقصي السبب الكامن وراء فقدان الحديد.",
-                    "إعادة فحص صورة الدم والرحلان الكهربائي (HPLC) بعد ارتفاع الفيريتين (>50 ng/mL)، لأن نقص الحديد الشديد قد يخفض نسبة HbA₂ بشكل كاذب.",
-                    "تقييم النظام الغذائي والتاريخ المرضي للجهاز الهضمي أو الدورة الشهرية."
-                ] : [
-                    "Initiate oral or parenteral iron replacement therapy and investigate underlying source of iron loss.",
-                    "Repeat CBC and Hemoglobin HPLC after ferritin normalizes (>50 ng/mL), as severe iron deficiency can falsely lower HbA₂.",
-                    "Assess dietary iron intake and gastrointestinal/menstrual history."
-                ];
-            } else if (!isMicrocytic && !isHypochromic && !isAnemic) {
-                riskLevel = "low";
-                badgeText = isAr ? "خطر منخفض • صورة دم طبيعية" : "Low Screening Risk • Normocytic Profile";
-                titleText = isAr ? "لا يوجد مؤشر لفقر الدم صغير الكريات" : "No Microcytic Anemia Detected";
-                summaryText = isAr
-                    ? `قيم الهيموغلوبين (${hb} g/dL) و MCV (${mcv} fL) و MCH (${mch} pg) ضمن الحدود الطبيعية. لا تشير نتائج تحليل الدم إلى وجود سمة بيتا-ثلاسيميا أو عوز الحديد.`
-                    : `Hemoglobin (${hb} g/dL), MCV (${mcv} fL), and MCH (${mch} pg) are within normal reference limits. Standard CBC parameters do not suggest β-thalassemia trait or iron deficiency anemia.`;
-                recommendations = isAr ? [
-                    famHx ? "نظراً لوجود تاريخ عائلي، يُنصح بإجراء الرحلان الكهربائي (HPLC) أو فحص جينات ألفا عند الرغبة بالفحص قبل الزواج (حيث قد يكون حاملو ألفا-ثلاسيميا الصامتة ذوي MCV طبيعي)." : "لا حاجة لفحوصات دم إضافية عاجلة بناءً على تحليل CBC.",
-                    "الاستمرار بالمتابعة الصحية الوقائية الدورية."
-                ] : [
-                    famHx ? "Due to positive family history/ancestry, consider HPLC or α-globin PCR if premarital/prenatal screening is desired (silent α-thalassemia carriers can have normal MCV)." : "No immediate hematological workup required based on CBC alone.",
-                    "Maintain routine preventive healthcare follow-up."
-                ];
-            } else if (isMicrocytic && thalPositiveCount >= Math.ceil(totalIndices / 2)) {
-                riskLevel = "high";
-                badgeText = isAr ? `اشتباه مرتفع (${thalPositiveCount}/${totalIndices} مؤشرات إيجابية)` : `High Suspicion (${thalPositiveCount}/${totalIndices} Indices Positive)`;
-                titleText = isAr ? "احتمالية مرتفعة لحمل سمة الثلاسيميا" : "High Probability of Thalassemia Trait";
-                summaryText = isAr
-                    ? `يوجد صغر واضح في حجم الكريات (MCV ${mcv} fL) مع مؤشر مينتزر ${mentzer.toFixed(2)} وترجيح ${thalPositiveCount} من أصل ${totalIndices} مؤشرات لوجود سمة الثلاسيميا بدلاً من فقر الدم بعوز الحديد.`
-                    : `Marked microcytosis (MCV ${mcv} fL) with a Mentzer Index of ${mentzer.toFixed(2)} and ${thalPositiveCount} of ${totalIndices} discrimination indices pointing toward Thalassemia Minor rather than Iron Deficiency Anemia.`;
-                recommendations = isAr ? [
-                    "طلب فحص الرحلان الكهربائي للهيموغلوبين (HPLC / Capillary Electrophoresis) لقياس نسب HbA₂ و HbF.",
-                    "طلب فحص الفيريتين (Serum Ferritin) وتشبع الترانسفيرين لاستبعاد وجود نقص حديد مرافق.",
-                    "إذا كانت نسبة HbA₂ طبيعية (<3.5%) مع استمرار صغر الكريات وسلامة مخزون الحديد، يُنصح بفحص طفرات ألفا-ثلاسيميا."
-                ] : [
-                    "Order Capillary Electrophoresis or High-Performance Liquid Chromatography (HPLC) to quantify HbA₂ and HbF.",
-                    "Order Serum Ferritin and Transferrin Saturation (TSAT) concurrently to rule out co-existing iron deficiency.",
-                    "If HbA₂ is normal (<3.5%) with persistent microcytosis and normal iron stores, evaluate for α-Thalassemia Trait via α-globin gene deletion analysis."
-                ];
+            // =========================================================================
+            // SECOND-IMPORTANCE MODERN ANALYSER PARAMETERS CARD
+            // =========================================================================
+            const analyzerCard = document.getElementById('analyzerResultsCard');
+            const analyzerGrid = document.getElementById('analyzerMetricsGrid');
+            const hasAnyAnalyzerParam = hasMicroHypoRatio || !isNaN(retHe) || !isNaN(stfr);
+
+            if (hasAnyAnalyzerParam) {
+                analyzerCard.classList.remove('hidden');
+                const modelBadge = document.getElementById('analyzerModelBadge');
+                if (analyzerModel) {
+                    modelBadge.textContent = analyzerModel;
+                    modelBadge.classList.remove('hidden');
+                } else {
+                    modelBadge.textContent = isAr ? "يرجى توثيق طراز الجهاز" : "Record analyser model";
+                }
+
+                let cardsHTML = "";
+                if (hasMicroHypoRatio) {
+                    const aboveCutoff = microHypoRatio >= 2.25;
+                    cardsHTML += `
+                        <div class="p-3.5 rounded-xl border ${aboveCutoff ? 'border-teal-300 bg-teal-50/60' : 'border-slate-200 bg-slate-50/60'}">
+                            <div class="text-[11px] font-bold text-slate-500 uppercase">MicroR / HYPO-He Ratio</div>
+                            <div class="text-2xl font-extrabold text-teal-800 my-1" dir="ltr">${microHypoRatio.toFixed(2)}</div>
+                            <div class="text-[11px] font-mono text-slate-500 mb-1" dir="ltr">MicroR ${microR}% ÷ HYPO-He ${hypoHe}%</div>
+                            <p class="text-xs text-slate-700 leading-snug">
+                                ${isAr
+                                    ? (aboveCutoff ? "≥ 2.25: يدعم سمة الثلاسيميا (حساسية 80.8% ونوعية 71.6% حسب دراسة Wee et al., 2020؛ يُنصح بالتحقق محلياً حسب الجهاز)." : "< 2.25: أقل توافقاً مع معيار 2.25 لسمة الثلاسيميا (Wee et al., 2020).")
+                                    : (aboveCutoff ? "≥ 2.25: Supports thalassaemia trait (80.8% sensitivity, 71.6% specificity in Wee et al., 2020; validate cutoff locally per analyser)." : "< 2.25: Below 2.25 threshold (Wee et al., 2020); validate locally per analyser model.")}
+                            </p>
+                        </div>
+                    `;
+                }
+                if (!isNaN(retHe)) {
+                    const lowRetHe = retHe < 28.0;
+                    cardsHTML += `
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
+                            <div class="text-[11px] font-bold text-slate-500 uppercase">RET-He / CHr</div>
+                            <div class="text-2xl font-extrabold text-slate-800 my-1" dir="ltr">${retHe.toFixed(1)} <span class="text-xs font-normal">pg</span></div>
+                            <p class="text-xs text-slate-700 leading-snug">
+                                ${isAr
+                                    ? (lowRetHe ? "منخفض (<28 pg): يعكس نقص هيموغلوبين الشبكيات الحديث؛ قد ينخفض في كل من عوز الحديد وسمة الثلاسيميا (Sudmann et al., 2012) ويفيد في متابعة الاستجابة للحديد." : "ضمن النطاق المرجعي (≥28 pg): يعكس كفاية الهيموغلوبين في الشبكيات الحديثة.")
+                                    : (lowRetHe ? "Reduced (<28 pg): Reflects reduced recent reticulocyte haemoglobinisation; can fall in both IDA and thalassaemia trait (Sudmann et al., 2012) and aids iron response monitoring." : "Within normal range (≥28 pg): Indicates adequate recent reticulocyte haemoglobinisation.")}
+                            </p>
+                        </div>
+                    `;
+                }
+                if (!isNaN(stfr)) {
+                    const highSTfR = stfr > 4.4;
+                    cardsHTML += `
+                        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60">
+                            <div class="text-[11px] font-bold text-slate-500 uppercase">Soluble TfR (sTfR)</div>
+                            <div class="text-2xl font-extrabold text-slate-800 my-1" dir="ltr">${stfr.toFixed(1)} <span class="text-xs font-normal">mg/L</span></div>
+                            <p class="text-xs text-slate-700 leading-snug">
+                                ${isAr
+                                    ? (highSTfR ? "مرتفع: يرتفع sTfR في عوز الحديد الحقيقي وكذلك بسبب زيادة تكون الكريات الحمر في الثلاسيميا؛ يُفسر مع Ferritin و CRP." : "غير مرتفع: لا يدعم وجود فرط نشاط نخاع العظم أو عوز حديد شديد.")
+                                    : (highSTfR ? "Elevated: Can rise in both true iron deficiency and increased erythropoiesis in thalassaemia; interpret alongside Ferritin and CRP." : "Not elevated: Does not indicate marked erythropoietic drive or severe iron depletion.")}
+                            </p>
+                        </div>
+                    `;
+                }
+                analyzerGrid.innerHTML = cardsHTML;
             } else {
-                riskLevel = "moderate";
-                badgeText = isAr ? `نمط متداخل / غير محدد (${thalPositiveCount}/${totalIndices} مؤشرات)` : `Indeterminate / Mixed Microcytic Pattern (${thalPositiveCount}/${totalIndices} Indices)`;
-                titleText = isAr ? "صغر حجم الكريات — يتطلب فحوصات تأكيدية" : "Microcytic / Hypochromic Profile — Further Testing Needed";
-                summaryText = isAr
-                    ? `يوجد انخفاض في MCV (${mcv} fL) أو MCH (${mch} pg) مع ترجيح ${thalPositiveCount} من ${totalIndices} مؤشرات للثلاسيميا. يحدث هذا التداخل في حالات عوز الحديد، أو سمة ألفا-ثلاسيميا، أو اجتماع الثلاسيميا مع نقص الحديد.`
-                    : `Reduced MCV (${mcv} fL) or MCH (${mch} pg) is present, with ${thalPositiveCount}/${totalIndices} indices favoring thalassemia. This overlap occurs in Iron Deficiency Anemia, α-Thalassemia Trait, or combined Thalassemia + IDA.`;
-                recommendations = isAr ? [
-                    "إجراء فحوصات الحديد (Serum Ferritin, Serum Iron, TIBC/TSAT) أولاً.",
-                    "إجراء الرحلان الكهربائي للهيموغلوبين (HPLC) لتقييم HbA₂ و HbF ومتغيرات الهيموغلوبين الأخرى (مثل HbE أو HbS).",
-                    "إجراء فحص الشريك إذا كان المريض في سن الإنجاب أو مقبلاً على الزواج."
-                ] : [
-                    "Obtain Serum Ferritin, Serum Iron, and TIBC/Transferrin Saturation first.",
-                    "Perform Hemoglobin HPLC / Electrophoresis to evaluate HbA₂, HbF, and hemoglobin variants (e.g., HbE, HbS, HbC).",
-                    "Consider partner screening if the patient is of reproductive age."
-                ];
+                analyzerCard.classList.add('hidden');
             }
 
-            // Apply UI Styling based on Risk Level
-            const banner = document.getElementById('riskBannerCard');
-            const badge = document.getElementById('riskBadge');
-
-            if (riskLevel === 'high' || riskLevel === 'confirmed_beta') {
-                banner.className = "rounded-2xl border border-rose-200 bg-rose-50/70 p-5 sm:p-6 shadow-sm transition-all";
-                badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2 bg-rose-600 text-white";
-            } else if (riskLevel === 'suspected_alpha') {
-                banner.className = "rounded-2xl border border-indigo-200 bg-indigo-50/70 p-5 sm:p-6 shadow-sm transition-all";
-                badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2 bg-indigo-600 text-white";
-            } else if (riskLevel === 'moderate' || riskLevel === 'ida_likely') {
-                banner.className = "rounded-2xl border border-amber-200 bg-amber-50/70 p-5 sm:p-6 shadow-sm transition-all";
-                badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2 bg-amber-500 text-white";
-            } else {
-                banner.className = "rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 sm:p-6 shadow-sm transition-all";
-                badge.className = "inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2 bg-emerald-600 text-white";
-            }
-
-            badge.textContent = badgeText;
-            document.getElementById('riskTitle').textContent = titleText;
-            document.getElementById('riskSummary').textContent = summaryText;
-
-            const recList = document.getElementById('recommendationsList');
-            recList.innerHTML = recommendations.map(rec => `
-                <li class="flex items-start gap-2">
-                    <span class="text-rose-500 font-bold mt-0.5">•</span>
-                    <span>${rec}</span>
-                </li>
-            `).join('');
-
-            // Render Indices Grid
-            document.getElementById('indexConsensusBadge').textContent = t.consensusText(thalPositiveCount, totalIndices);
+            // =========================================================================
+            // DESCRIPTIVE CBC INDICES GRID (No consensus voting)
+            // =========================================================================
+            document.getElementById('indexConsensusBadge').textContent = t.consensusText();
             const indicesGrid = document.getElementById('indicesGrid');
             indicesGrid.innerHTML = indicesList.map(idx => `
-                <div class="p-4 rounded-xl border ${idx.favorsThal ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200 bg-slate-50/50'} flex flex-col justify-between">
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-1">
-                            <span class="text-sm font-bold text-slate-900">${idx.name}</span>
-                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-md shrink-0 ${idx.favorsThal ? 'bg-rose-100 text-rose-700' : 'bg-slate-200 text-slate-700'}">
-                                ${idx.favorsThal ? t.thalPatternTag : t.nonThalTag}
-                            </span>
+                            <span class="text-xs font-bold text-slate-900">${idx.name}</span>
                         </div>
                         <p class="text-[11px] text-slate-400 font-mono mb-2" dir="ltr">${idx.formula} (${t.cutoffLabel}: ${idx.cutoff})</p>
                     </div>
                     <div>
-                        <div class="text-2xl font-extrabold ${idx.favorsThal ? 'text-rose-600' : 'text-slate-800'} mb-1" dir="ltr">
+                        <div class="text-2xl font-extrabold text-slate-800 mb-1" dir="ltr">
                             ${idx.value}
                         </div>
                         <p class="text-xs text-slate-600 leading-snug">${idx.desc}</p>
@@ -1613,31 +1949,31 @@
             // Render Morphology Parameter Bars
             renderMorphologyBars({ hb, hbLowerLimit, rbc, mcv, mch, rdw, sex });
 
-            // Render 2D Diagnostic Scatter Plot (Mentzer vs RDW)
-            renderScatterPlot({ mentzer, rdw, isMicrocytic });
+            // Render Descriptive CBC Distribution Plot (Mentzer vs RDW at 14.0% threshold)
+            renderScatterPlot({ mentzer, rdw });
 
-            // Build Plain-Text Report for Clipboard
+            // Build Plain-Text Report for Clipboard & Download
             if (isAr) {
                 latestClinicalSummary = [
-                    `ملخص فحص الثلاسيميا (${new Date().toLocaleDateString('ar-SA')})`,
+                    `تقرير ThalaPredict المخبري (${new Date().toLocaleDateString('ar-SA')})`,
                     `المريض: ${name} (${sex === 'male' ? 'ذكر' : 'أنثى'})`,
-                    `تحليل CBC: Hb ${hb} g/dL | RBC ${rbc} x10^12/L | MCV ${mcv} fL | MCH ${mch} pg${!isNaN(rdw) ? ` | RDW ${rdw}%` : ''}`,
-                    !isNaN(hba2) || !isNaN(ferritin) ? `فحوصات تأكيدية: ${!isNaN(hba2) ? `HbA2 ${hba2}% ` : ''}${!isNaN(hbf) ? `HbF ${hbf}% ` : ''}${!isNaN(ferritin) ? `Ferritin ${ferritin} ng/mL` : ''}` : null,
+                    `تحليل CBC: Hb ${hb} g/dL | RBC ${rbc} x10^12/L | MCV ${mcv} fL | MCH ${mch} pg${!isNaN(rdw) ? ` | RDW-CV ${rdw}%` : ''}`,
+                    `١. حالة الحديد والالتهاب: ${ironTitleText} — ${ironSummaryText}`,
+                    `٢. حالة اعتلال الهيموغلوبين / الثلاسيميا: ${thalTitleText} — ${thalSummaryText}`,
                     hasMolecularData ? `التحليل الجيني (DNA): ${hasHBB ? t.hbbOptions[hbbGeno] : ''} ${hasHBA ? '| ' + t.hbaOptions[hbaGeno] : ''} ${specificMut ? '(' + specificMut + ')' : ''}` : null,
-                    `المؤشرات: Mentzer ${mentzer.toFixed(2)} | Shine & Lal ${shineLal.toFixed(0)} | England & Fraser ${englandFraser.toFixed(2)} | Srivastava ${srivastava.toFixed(2)}`,
-                    `التقييم: ${titleText} (${badgeText})`,
-                    `التوصيات:\n- ${recommendations.join('\n- ')}`
+                    hasMicroHypoRatio ? `نسبة MicroR/HYPO-He: ${microHypoRatio.toFixed(2)} ${analyzerModel ? `(${analyzerModel})` : ''}` : null,
+                    `مؤشرات CBC الوصفية: Mentzer ${mentzer.toFixed(2)} | Shine & Lal ${shineLal.toFixed(0)} | Srivastava ${srivastava.toFixed(2)}`
                 ].filter(Boolean).join('\n');
             } else {
                 latestClinicalSummary = [
-                    `THALASSEMIA SCREENING SUMMARY (${new Date().toLocaleDateString()})`,
+                    `THALAPREDICT LABORATORY REPORT (${new Date().toLocaleDateString()})`,
                     `Patient: ${name} (${sex.toUpperCase()})`,
-                    `CBC: Hb ${hb} g/dL | RBC ${rbc} x10^12/L | MCV ${mcv} fL | MCH ${mch} pg${!isNaN(rdw) ? ` | RDW ${rdw}%` : ''}`,
-                    !isNaN(hba2) || !isNaN(ferritin) ? `Confirmatory: ${!isNaN(hba2) ? `HbA2 ${hba2}% ` : ''}${!isNaN(hbf) ? `HbF ${hbf}% ` : ''}${!isNaN(ferritin) ? `Ferritin ${ferritin} ng/mL` : ''}` : null,
+                    `CBC: Hb ${hb} g/dL | RBC ${rbc} x10^12/L | MCV ${mcv} fL | MCH ${mch} pg${!isNaN(rdw) ? ` | RDW-CV ${rdw}%` : ''}`,
+                    `1. IRON & INFLAMMATION STATUS: ${ironTitleText} — ${ironSummaryText}`,
+                    `2. HAEMOGLOBINOPATHY STATUS: ${thalTitleText} — ${thalSummaryText}`,
                     hasMolecularData ? `Molecular DNA: ${hasHBB ? t.hbbOptions[hbbGeno] : ''} ${hasHBA ? '| ' + t.hbaOptions[hbaGeno] : ''} ${specificMut ? '(' + specificMut + ')' : ''}` : null,
-                    `Indices: Mentzer ${mentzer.toFixed(2)} | Shine & Lal ${shineLal.toFixed(0)} | England & Fraser ${englandFraser.toFixed(2)} | Srivastava ${srivastava.toFixed(2)}`,
-                    `Assessment: ${titleText} (${badgeText})`,
-                    `Recommendations:\n- ${recommendations.join('\n- ')}`
+                    hasMicroHypoRatio ? `MicroR/HYPO-He Ratio: ${microHypoRatio.toFixed(2)} ${analyzerModel ? `(${analyzerModel})` : ''}` : null,
+                    `Descriptive CBC Ratios: Mentzer ${mentzer.toFixed(2)} | Shine & Lal ${shineLal.toFixed(0)} | Srivastava ${srivastava.toFixed(2)}`
                 ].filter(Boolean).join('\n');
             }
 
@@ -1648,23 +1984,22 @@
             resultsPanel.classList.add('lg:col-span-7');
         }
 
-        // --- 2D Diagnostic Quadrant Scatter Plot (Mentzer Index vs RDW-CV) ---
-        function renderScatterPlot({ mentzer, rdw, isMicrocytic }) {
-            const sq = i18n[currentLang].scatterQuadrants;
+        // --- Descriptive CBC Size Distribution Plot (Mentzer Index vs RDW-CV at 14.0%) ---
+        function renderScatterPlot({ mentzer, rdw }) {
+            const sd = i18n[currentLang].scatterDesc;
             const hasRDW = !isNaN(rdw);
-            const effectiveRDW = hasRDW ? rdw : 14.0;
+            const effectiveRDW = hasRDW ? rdw : 13.5;
 
-            // Clamp coordinates to plot bounds: Mentzer [6 .. 22], RDW [10 .. 22]
+            // Clamp coordinates to plot bounds: Mentzer [6 .. 22], RDW [10 .. 22], RDW threshold = 14.0%
             const xMin = 6, xMax = 22, xCutoff = 13.0;
-            const yMin = 10, yMax = 22, yCutoff = 15.0;
+            const yMin = 10, yMax = 22, yCutoff = 14.0;
 
             const clampedMentzer = Math.min(xMax, Math.max(xMin, mentzer));
             const clampedRDW = Math.min(yMax, Math.max(yMin, effectiveRDW));
 
-            // SVG coordinate system: viewBox 0 0 600 280
-            const padL = 55, padR = 25, padT = 25, padB = 42;
-            const plotW = 600 - padL - padR; // 520
-            const plotH = 280 - padT - padB; // 213
+            const padL = 55, padR = 25, padT = 22, padB = 42;
+            const plotW = 600 - padL - padR;
+            const plotH = 260 - padT - padB;
 
             const toX = (val) => padL + ((val - xMin) / (xMax - xMin)) * plotW;
             const toY = (val) => padT + plotH - ((val - yMin) / (yMax - yMin)) * plotH;
@@ -1674,40 +2009,33 @@
             const ptX = toX(clampedMentzer);
             const ptY = toY(clampedRDW);
 
-            // Determine active quadrant label
-            let activeQuad = "";
-            if (!isMicrocytic) {
-                activeQuad = sq.qNormal;
-            } else if (mentzer < 13 && effectiveRDW <= 15) {
-                activeQuad = sq.qThal;
-            } else if (mentzer >= 13 && effectiveRDW > 15) {
-                activeQuad = sq.qIDA;
-            } else if (mentzer < 13 && effectiveRDW > 15) {
-                activeQuad = sq.qMixed;
+            let regionDesc = "";
+            if (mentzer < 13 && effectiveRDW <= 14.0) {
+                regionDesc = sd.belowBoth;
+            } else if (mentzer >= 13 && effectiveRDW > 14.0) {
+                regionDesc = sd.aboveMentzerHighRDW;
+            } else if (mentzer < 13 && effectiveRDW > 14.0) {
+                regionDesc = sd.belowMentzerHighRDW;
             } else {
-                activeQuad = sq.qNormal;
+                regionDesc = sd.aboveMentzerLowRDW;
             }
-            document.getElementById('scatterBadge').textContent = activeQuad;
+            document.getElementById('scatterBadge').textContent = regionDesc;
 
             const svgHTML = `
-                <svg viewBox="0 0 600 280" class="w-full h-auto max-h-[280px] select-none" dir="ltr">
-                    <!-- Quadrant Backgrounds -->
-                    <!-- Top-Left: Mixed Thal + IDA (Mentzer < 13, RDW > 15) -->
-                    <rect x="${padL}" y="${padT}" width="${cutX - padL}" height="${cutY - padT}" fill="#fef3c7" opacity="0.55" />
-                    <!-- Top-Right: IDA Zone (Mentzer >= 13, RDW > 15) -->
-                    <rect x="${cutX}" y="${padT}" width="${padL + plotW - cutX}" height="${cutY - padT}" fill="#fde68a" opacity="0.55" />
-                    <!-- Bottom-Left: Thalassemia Trait Zone (Mentzer < 13, RDW <= 15) -->
-                    <rect x="${padL}" y="${cutY}" width="${cutX - padL}" height="${padT + plotH - cutY}" fill="#ffe4e6" opacity="0.7" />
-                    <!-- Bottom-Right: Normal / Non-Microcytic (Mentzer >= 13, RDW <= 15) -->
-                    <rect x="${cutX}" y="${cutY}" width="${padL + plotW - cutX}" height="${padT + plotH - cutY}" fill="#d1fae5" opacity="0.55" />
+                <svg viewBox="0 0 600 260" class="w-full h-auto max-h-[260px] select-none" dir="ltr">
+                    <!-- Neutral Descriptive Background Regions (No diagnostic quadrant labels) -->
+                    <rect x="${padL}" y="${padT}" width="${cutX - padL}" height="${cutY - padT}" fill="#f1f5f9" opacity="0.65" />
+                    <rect x="${cutX}" y="${padT}" width="${padL + plotW - cutX}" height="${cutY - padT}" fill="#e2e8f0" opacity="0.55" />
+                    <rect x="${padL}" y="${cutY}" width="${cutX - padL}" height="${padT + plotH - cutY}" fill="#f8fafc" opacity="0.85" />
+                    <rect x="${cutX}" y="${cutY}" width="${padL + plotW - cutX}" height="${padT + plotH - cutY}" fill="#f1f5f9" opacity="0.65" />
 
-                    <!-- Quadrant Titles -->
-                    <text x="${padL + 10}" y="${padT + 18}" font-size="10.5" font-weight="700" fill="#92400e">${sq.qMixed}</text>
-                    <text x="${cutX + 10}" y="${padT + 18}" font-size="10.5" font-weight="700" fill="#92400e">${sq.qIDA}</text>
-                    <text x="${padL + 10}" y="${padT + plotH - 10}" font-size="10.5" font-weight="700" fill="#be123c">${sq.qThal}</text>
-                    <text x="${cutX + 10}" y="${padT + plotH - 10}" font-size="10.5" font-weight="700" fill="#065f46">${sq.qNormal}</text>
+                    <!-- Descriptive Coordinate Region Labels -->
+                    <text x="${padL + 10}" y="${padT + 16}" font-size="10" font-weight="600" fill="#64748b">Mentzer &lt; 13, RDW-CV &gt; 14.0%</text>
+                    <text x="${cutX + 10}" y="${padT + 16}" font-size="10" font-weight="600" fill="#64748b">Mentzer ≥ 13, RDW-CV &gt; 14.0%</text>
+                    <text x="${padL + 10}" y="${padT + plotH - 8}" font-size="10" font-weight="600" fill="#64748b">Mentzer &lt; 13, RDW-CV ≤ 14.0%</text>
+                    <text x="${cutX + 10}" y="${padT + plotH - 8}" font-size="10" font-weight="600" fill="#64748b">Mentzer ≥ 13, RDW-CV ≤ 14.0%</text>
 
-                    <!-- Cutoff Dashed Lines -->
+                    <!-- Reference Dashed Lines -->
                     <line x1="${cutX}" y1="${padT}" x2="${cutX}" y2="${padT + plotH}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 4" />
                     <line x1="${padL}" y1="${cutY}" x2="${padL + plotW}" y2="${cutY}" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 4" />
 
@@ -1722,19 +2050,19 @@
 
                     <!-- Y-Axis Ticks & Label -->
                     <text x="${padL - 8}" y="${padT + plotH}" font-size="10" fill="#64748b" text-anchor="end" alignment-baseline="middle">10%</text>
-                    <text x="${padL - 8}" y="${cutY}" font-size="10" font-weight="700" fill="#334155" text-anchor="end" alignment-baseline="middle">15%</text>
+                    <text x="${padL - 8}" y="${cutY}" font-size="10" font-weight="700" fill="#334155" text-anchor="end" alignment-baseline="middle">14.0%</text>
                     <text x="${padL - 8}" y="${padT + 4}" font-size="10" fill="#64748b" text-anchor="end" alignment-baseline="middle">22%</text>
                     <text x="16" y="${padT + plotH / 2}" font-size="11" font-weight="700" fill="#334155" text-anchor="middle" transform="rotate(-90, 16, ${padT + plotH / 2})">RDW-CV (%)</text>
 
-                    <!-- Patient Point Pulse & Marker -->
-                    <circle cx="${ptX}" cy="${ptY}" r="12" fill="#e11d48" opacity="0.22" />
-                    <circle cx="${ptX}" cy="${ptY}" r="6.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
+                    <!-- Patient Point Marker -->
+                    <circle cx="${ptX}" cy="${ptY}" r="11" fill="#0f172a" opacity="0.18" />
+                    <circle cx="${ptX}" cy="${ptY}" r="6" fill="#0f172a" stroke="#ffffff" stroke-width="2" />
                     <rect x="${Math.min(460, Math.max(padL + 4, ptX - 48))}" y="${ptY > padT + 36 ? ptY - 28 : ptY + 12}" width="96" height="19" rx="5" fill="#0f172a" />
                     <text x="${Math.min(508, Math.max(padL + 52, ptX))}" y="${ptY > padT + 36 ? ptY - 15 : ptY + 25}" font-size="9.5" font-weight="700" fill="#ffffff" text-anchor="middle">
-                        ${sq.patientMarker} (${mentzer.toFixed(1)}, ${effectiveRDW.toFixed(1)}%)
+                        ${sd.patientMarker} (${mentzer.toFixed(1)}, ${effectiveRDW.toFixed(1)}%)
                     </text>
                 </svg>
-                ${!hasRDW ? `<p class="text-[11px] text-amber-700 text-center mt-1">${sq.rdwEstimated}</p>` : ''}
+                <p class="text-[11px] text-slate-500 text-center mt-1.5">${!hasRDW ? sd.rdwEstimated + ' • ' : ''}${sd.footnote}</p>
             `;
 
             document.getElementById('scatterSvgContainer').innerHTML = svgHTML;
